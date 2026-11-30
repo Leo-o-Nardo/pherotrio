@@ -285,7 +285,7 @@ Os critérios são de **comportamento**, para não depender só de "achei legal"
 - **Exemplos:**
   - tempo até a primeira operária;
   - tempo em fila;
-  - mortes por fome;
+  - tempo em fome e formigas paradas por fome (D127, Q38);
   - ações por minuto;
   - trechos sem decisão;
   - motivo da derrota.

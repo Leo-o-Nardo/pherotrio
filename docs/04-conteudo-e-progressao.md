@@ -106,7 +106,7 @@ Começa com: rainha, 6 operárias, câmara real, **2 traços** e o bônus de ala
 | Fase | Ideia | Regra especial (D66) | Região nova | Ameaças | Objetivo | ★2 | ★3 | Força |
 |---|---|---|---|---|---|---|---|---|
 | **F11 · Dois vizinhos** | Defender dois lados | **Percalço: areia solta** (reforço de barro) | Centro, superfície e os dois lados | 2 rivais (enxame e blindado) | Chegar a 50 operárias | Uma expedição bem-sucedida | Nenhum túnel vermelho no verão | 2,2 |
-| **F12 · Ano seco** | Economia apertada | Primavera curta, plantas com −40% de folha | Bolsões fundos e ricos | 2 rivais | Sobreviver sem o fungo zerar | Manter 50 néctares no fim do inverno | Nenhuma operária morta de fome | 2,6 |
+| **F12 · Ano seco** | Economia apertada | Primavera curta, plantas com −40% de folha | Bolsões fundos e ricos | 2 rivais | Sobreviver sem o fungo zerar | Manter 50 néctares no fim do inverno | Fungo nunca abaixo de 20 (D127: a fome não mata) | 2,6 |
 | **F13 · Assalto duplo** (**fase de assalto**) | Guerra em duas frentes | Os rivais se ajudam (um ataca quando o outro é atacado) | Túneis até os dois ninhos | 2 rivais fortes | **Destruir os dois ninhos** | Destruir os dois no mesmo ano, antes do verão | Usar o posto de guerra em todas as expedições | 2,8 |
 | **F14 · Pedra e túnel** | Rotas estreitas | Muita rocha, passagens de 1 célula | Labirinto de rocha | Novos vizinhos (D76) + aranhas e lacraia | Sobreviver | Nenhum túnel do arco acima do nv2 | Perder no máximo 10 formigas de combate | 3,4 |
 | **F15 · O grande voo** | Tudo junto | Verão com 2 lacraias | Fundo e todo o mapa | 2 rivais + aranhas + 2 lacraias | **Voo: 15 aladas** | 20 aladas | A rainha nunca abaixo de 75% da vida | 4,0 |

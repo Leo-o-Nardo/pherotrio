@@ -369,10 +369,12 @@ Os wireframes são para a tela de referência de 360 × 800 dp. A largura do des
 - **Ilha do tempo:**
   - à esquerda ficam o nome da estação, na cor dela, e quanto falta para o voo, com a ★;
   - a linha mostra as 4 estações em cores (outono, inverno, primavera, verão), preenchidas até o cursor de agora, e a ★ do voo no fim;
+  - **no outono (D129),** logo abaixo do trecho do inverno, uma barra mostra até onde o estoque de fungo dura. O que falta fica tracejado em vermelho; quando cobre, aparece um ✓ verde;
   - cada onda prevista é um disco com a silhueta do inimigo: rivais, soldados, aranha ou lacraia. A onda que chega em menos de 45 s pisca em vermelho, e as que já passaram ficam apagadas (D25);
   - tocar numa onda abre o detalhe: de onde vem, o traço e quando chega.
 - **Ilha da colônia:**
   - o fungo aparece grande, com o saldo por minuto, que fica vermelho quando é negativo;
+  - **com o saldo negativo (D129),** um anel em volta do ícone do fungo esvazia até acabar, com o tempo ao lado ("1:22"), em âmbar e, com menos de 30 s, em vermelho. Com a fome, o tempo vira "sem fungo";
   - o objetivo da fase (aladas X/6 ou o que a fase pedir, D73) e a população ficam menores;
   - tocar abre o painel de estoques completo, com os 17 recursos e o saldo de cada um.
 - **Velocidade:** a pausa e um botão que alterna entre 1× e 2×, os dois de 40 dp.
@@ -418,6 +420,7 @@ Os wireframes são para a tela de referência de 360 × 800 dp. A largura do des
   - vermelho quando o lugar está ocupado.
 - **Confirmar:** manda tudo o que foi planejado para a fila de obras (D36). As escavadoras seguem a ordem em que as obras foram marcadas.
 - **Pausa automática:** opção nas configurações, desligada por padrão (D36).
+- **Selos de longe:** opção nas configurações, ligada por padrão (D126, §9).
 
 ### 6.3 Painel de estrutura
 
@@ -582,17 +585,19 @@ Todo problema tem três camadas de sinal:
 | Túnel quase cheio | Borda amarela suave pulsando a 0,5 Hz (D91) | — | — |
 | Túnel cheio com fila | Borda vermelha suave pulsando a 1 Hz (D91) e formigas na fila fora da boca | Seta amarela na borda da tela se a fila passa de 5 (D93) | — |
 | Sem rota | Formigas paradas com "?" em cima | Aviso fixo "Sem rota de volta" | — |
+| Câmara desconectada (D122, D126) | Selo âmbar de "sem rota" e linha tracejada âmbar da porta até o ponto mais perto da rede, sem número | — | A câmara fica vazia e parada |
 | Falta ingrediente | Ícone cinza do ingrediente com "!" | — | Toque leva à câmara que produz o ingrediente |
 | Falta cuidadora | Pips vazios piscando | Número de Cuidar fica amarelo | — |
 | Depósito cheio | Borda tracejada e pilha fora | Ícone no painel de estoques | — |
-| Fome (saldo de fungo negativo) | — | Fungo vermelho na barra; ao começar a matar (D24), borda vermelha de 4 dp na tela | Vibração curta ao morrer a 1ª formiga |
+| Fome (D127 a D129) | Formigas paradas dentro do depósito, com um balão de 24 dp com o fungo vazio acima da câmara | Antes: anel que esvazia em volta do fungo, com o tempo; no outono, a barra do estoque sob o inverno. Quando começa: alerta "Fome" abaixo das ilhas, com quantas pararam e a vida da rainha; tocar leva ao depósito | A rainha perde vida aos poucos (D128) |
 | Onda chegando | — | Marca da onda pisca na linha do ano 20 s antes; seta vermelha na boca de entrada | Som de aviso |
 | Inimigo dentro do ninho | Inimigo vermelho; célula com contorno vermelho | Seta vermelha com o número de inimigos | — |
 | Rainha atacada | Câmara real com borda vermelha piscando | Alerta no topo: "Rainha sob ataque" com o botão "Ir" | Vibração longa |
 | Câmara nupcial atacada | Igual à rainha | Igual, com o ícone ✦ | Vibração longa |
 
-- **Setas na borda (D93):** no máximo 4 por vez; problemas na mesma direção viram uma seta com número; tocar leva a câmera até lá; somem na visão geral.
-- **Hierarquia:** só **um** alerta vermelho aparece no topo por vez, o mais grave. A ordem é: rainha, aladas, inimigo dentro, fome, onda chegando. Os outros ficam como setas.
+- **Selos de longe (D126):** nos zooms longe e visão geral, um selo de 24 dp com o ícone do problema fica sobre a câmara: ingrediente em cinza, cuidadora, produto da saída cheia, estoque ou inimigo (vermelho, acima da barra de vida). De perto e no médio, a cena basta (D104). A configuração "Selos de longe" desliga esses selos (ligada por padrão).
+- **Setas na borda (D93, D126):** uma gota no fundo Painel, com o ícone e a ponta virada para o problema; no máximo 4 por vez; problemas na mesma direção viram uma seta com número; tocar leva a câmera até lá; somem na visão geral.
+- **Hierarquia:** só **um** alerta vermelho aparece no topo por vez, o mais grave. A ordem é: rainha, aladas, inimigo dentro, fome, onda chegando. Com a rainha perdendo vida só pela fome, o alerta é o da fome, que já mostra a vida dela (D129). Os outros ficam como setas.
 - **Vibração:** pode ser desligada e nunca é o único sinal.
 
 ## 10. Tema claro

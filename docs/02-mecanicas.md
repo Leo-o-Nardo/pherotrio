@@ -203,15 +203,17 @@ Ao trocar a dieta de um berçário, as larvas que já estão lá terminam com a 
 
 **Movido para `07-arvore-de-criacao.md` §4**: 10 castas (3 econômicas, 6 de combate, 1 de reprodução), com dieta, tempo de larva, manutenção e comportamento base. A rainha consome 1,0 fungo/min.
 
-### 5.3 Manutenção e fome (D24)
+### 5.3 Manutenção e fome (D24, D127, D128)
 - Toda formiga consome fungo continuamente, debitado do depósito ou da saída do jardim mais próximo. Ninguém morre de velhice.
+- **As formigas não morrem de fome (D127).** **A rainha sim (D128):** enquanto falta fungo, ela perde vida aos poucos (de 100% a 0 em 90 s) e recupera devagar quando o fungo volta (1% por segundo). Se a vida chegar a 0, é derrota. Fome e ataque somam na mesma vida.
+- **Crescimento:** a rainha só põe ovos com o saldo de fungo positivo. Com o fungo zerado, as larvas param de crescer.
 - **Fome** (fungo = 0):
-  1. a rainha para de pôr ovos;
-  2. as larvas param de crescer;
-  3. a cada 10 s morre 1 adulta, nesta ordem: reserva → operárias → castas de combate → aladas;
-  4. depois de 60 s seguidos de fome, a rainha morre: **derrota**.
-- **Problema que resolve:** limita a população pelo fungo, e não por um número arbitrário. Faz das castas de combate um investimento com custo contínuo.
-- **Risco de balanceamento:** a manutenção pode ser irrelevante (barata demais) ou travar o crescimento (cara demais).
+  1. o fungo que ainda chega vai primeiro para a **cadeia do fungo**: cortar folha, levar a folha até o jardim e cuidar do jardim;
+  2. quem não come para de trabalhar e vai esperar junto do depósito. Param aos poucos, nesta ordem: reserva → castas de combate → escavação → outros transportes e câmaras → cadeia do fungo;
+  3. quando o fungo volta, as paradas voltam ao trabalho na ordem contrária.
+- **Aviso:** com o saldo negativo, a ilha do fungo mostra quanto tempo falta para acabar; no outono, se o estoque cobre o inverno (§9).
+- **Problema que resolve:** limita a população pelo fungo, e não por um número arbitrário. Faz das castas de combate um investimento com custo contínuo. A cadeia do fungo come primeiro, então sempre há saída.
+- **Risco de balanceamento:** a manutenção pode ser irrelevante (barata demais) ou travar o crescimento (cara demais). Sem mortes, a fome pode ficar fácil demais: a pressão vem da guarda parada nas ondas, do crescimento parado e do objetivo atrasado. Calibrar no protótipo 1 (Q38, alavancas na D127).
 - **Conta de referência:** na primavera, com 70 operárias, 15 combatentes, 6 aladas e a rainha, a manutenção é 70×0,2 + 15×0,6 + 6×0,5 + 1 = **27 fungo/min**. Dois jardins de nível 2 produziriam 44/min, mas 2 plantas na primavera dão 80 folhas/min, o que limita a produção a **40 fungo/min**. Sobram cerca de 13/min para crescer (cerca de 2,5 operárias/min). Para crescer mais rápido seria preciso uma 3ª planta, e portanto mais uma porta para defender. Isso fica dentro da faixa de 60 a 120 formigas no pico (D22).
 - **Conta do inverno:** 3 min × cerca de 20/min = **60 fungo** de estoque mínimo. Um depósito de nível 1 (100) basta se o jogador começar a estocar no outono.
 
@@ -292,7 +294,7 @@ As ondas laterais têm tamanho multiplicado pela vida atual do ninho rival (um r
 | **Vitória na última fase do arco** (D31, D73) | Às 12:00, ter pelo menos **X aladas vivas** na câmara nupcial (arcos 1, 2 e 3: X = 6, 8 e 15). |
 | **Vitória nas fases intermediárias** (D73) | Às 12:00, rainha viva e objetivo do ano cumprido (ex.: "chegar a 30 operárias"; lista no `04` §2). |
 | **Vitória nas fases de assalto** (D71) | Destruir o ninho rival antes das 12:00. Nas outras fases, destruir o rival dá saque e acaba com as ondas laterais, mas não vence. |
-| **Derrota** | A rainha morre: inimigo na câmara real ou 60 s seguidos de fome. |
+| **Derrota** | A rainha morre: por inimigos na câmara real ou pela fome, quando a vida dela chega a 0 (D128). |
 | **Fim sem vitória** | Às 12:00, objetivo não cumprido (ou menos de X aladas no fim do arco): a fase acaba como "colônia sobreviveu, mas não cumpriu o ano". O jogador repete a partir do checkpoint da fase (D72). |
 
 **Estrelas (D70):** 1 por vencer; a 2ª e a 3ª por objetivos próprios de cada fase (`04` §2).
@@ -312,7 +314,7 @@ Princípio: **todo problema tem um lugar na tela**. Nada fica escondido só em n
 | Formigas paradas | Aviso "sem rota de volta" (ou de ida) | Nenhum túnel permite aquele sentido | Voltar um túnel para mão dupla ou abrir um túnel no outro sentido |
 | Barra de fungo com saldo/min | Topo da tela | Positivo ou negativo e quanto | — |
 | "Estoque dura X:XX de inverno" | Topo, só no outono | Previsão de sobrevivência | Estocar mais |
-| Aviso de fome | Tela inteira com borda pulsando | Fungo zerado; contador de 60 s da rainha | Emergência |
+| Aviso de fome (D129) | Antes: anel que esvazia em volta do fungo, com o tempo, e, no outono, a barra do estoque sob o inverno. Quando começa: alerta abaixo das ilhas com a vida da rainha, e formigas paradas no depósito com um balão | Fungo zerado: as formigas param, das menos essenciais até a cadeia do fungo, e a rainha perde vida | Mais produção de fungo, ou menos castas de combate |
 | Linha do tempo (D25) | Topo | Estações e ondas previstas, direção 45 s antes | Planejar castas |
 | **Relatório de fim de fase** | Tela final | 3 frases do que deu errado (ex.: "O fungo zerou às 4:10. Os 2 jardins ficaram 70% do tempo sem cuidadoras.") | Aprender para a próxima tentativa |
 

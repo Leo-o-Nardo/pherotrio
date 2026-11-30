@@ -56,7 +56,7 @@ O prazer central é ver uma máquina viva que você projetou funcionando sozinha
 | Plataforma | Android primeiro, tela em **retrato**. iOS depois, se o Android validar. |
 | Sessão | Fase de 12 min (iniciais) a 20 min (finais) = 1 ano da colônia em 4 estações (outono → inverno → primavera → verão). Campanha em **3 arcos de 5 fases**: a mesma colônia cresce por 5 anos, o voo nupcial fecha o arco e funda um ninho novo, com um traço da linhagem escolhido pelo jogador (D67; ver `04`). Sandbox configurável. Modo "ano com variações sorteadas" depois do MVP. |
 | Vitória | Fim do arco: voo nupcial com X aladas. Fases intermediárias: objetivo próprio do ano (D73). Fases de assalto: destruir o ninho rival (D71). |
-| Derrota | A rainha morre (atacada ou por fome). |
+| Derrota | A rainha morre, atacada ou de fome (D128). As outras formigas não morrem de fome: param de trabalhar até o fungo voltar (D127). |
 | Monetização | Híbrida (D82): o arco 1 é grátis. O resto se libera com uma compra única ou, fase a fase, com anúncios premiados opcionais. Sem energia, sem anúncio que interrompe, sem moedas, sem pay-to-win. |
 | Idiomas | PT-BR e EN desde o início. |
 

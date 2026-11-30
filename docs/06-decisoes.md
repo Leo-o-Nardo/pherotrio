@@ -183,6 +183,7 @@
 
 ### D24. Manutenção contínua, sem envelhecimento
 - **Status:** Decidida · **Data:** 2026-11-24 · **Etapa:** (b) · **Resolve:** Q06
+- **Atualizada por D127 e D128 (2026-11-30):** as formigas não morrem de fome; a rainha perde vida aos poucos enquanto falta fungo. Com o fungo zerado, as formigas param em ordem e esperam no depósito, e a rainha só põe ovos com o saldo positivo.
 - **Decisão:** toda formiga consome fungo por minuto (castas de combate consomem mais), e ninguém morre de velhice. A fome tem uma ordem definida de consequências (`02-mecanicas.md` §5.3).
 - **Alternativas:** envelhecimento (perda de unidades sem motivo visível, difícil de balancear); as duas coisas.
 - **Motivo:** limita a população pelo fungo e dá peso à decisão de criar soldados cedo. O envelhecimento fica como candidato para o modo "ano sorteado".
@@ -761,7 +762,7 @@
   - quem desenhou o jogo não trava onde um jogador novo trava;
   - problemas de entendimento (tutorial, leitura da tela) podem aparecer só no teste fechado, quando é mais caro mudar.
 - **Mitigação sugerida:**
-  - medir dentro do jogo desde o protótipo 1 (ex.: tempo até a primeira operária, filas, mortes por fome);
+  - medir dentro do jogo desde o protótipo 1 (ex.: tempo até a primeira operária, filas, tempo em fome, D127);
   - se possível, uma sessão informal com 2 ou 3 pessoas antes do teste fechado.
 
 ### D80. Celulares de teste
@@ -952,6 +953,7 @@
 
 ### D93. Setas na borda da tela para problemas fora da vista
 - **Status:** Provisória · **Data:** 2026-11-25 · **Etapa:** (c2) · **Resolve:** Q27 (com a D92) · **Detalha:** `03` §9
+- **Forma atualizada por D126 (2026-11-30):** a seta é uma gota com o ícone e a ponta para o problema.
 - **Decisão:**
   - quando um problema está fora da tela, aparece uma **seta na beirada**, apontando na direção dele;
   - **dentro da seta:** o ícone do tipo de problema (inimigo, onda, túnel cheio, fome, rainha);
@@ -1451,6 +1453,73 @@
 - **Risco:** o nó não tem o fio de luz, então a linha de luz dos túneis se interrompe nele. Conferir no app de exemplo se incomoda.
 - **Onde está:** `prototipo-arte/catalogo/arte.js` (v129), com `A.terraBatidaTunel` como `A.faixaTunelHook`. Os ganchos `A.semBatente` e `A.batenteHook` ficam para testes.
 
+### D126. Sinais no mapa (rodada 16)
+- **Status:** Decidida em parte (a fome ficou em aberto, Q37) · **Data:** 2026-11-30 · **Etapa:** (c2) · **Atualiza:** D93 (forma da seta) · **Detalha:** D104, D122, 03 §9
+- **Decisão (rodada 16, vista em `prototipo-arte/catalogo/modelos.html`):**
+  - **problema da câmara de longe (B), selo de longe:**
+    - nos zooms longe e visão geral, um selo de 24 dp fica sobre a câmara com o ícone do problema: o ingrediente em cinza (falta ingrediente), a cuidadora (falta cuidadora), o produto (saída cheia), o estoque (depósito cheio) e o inimigo, em vermelho e acima da barra de vida (ataque);
+    - de perto e no médio, os sinais da cena bastam (D104);
+    - **configuração "Selos de longe":** liga ou desliga esses selos, ligada por padrão. Desligada, de longe fica só o pulso da borda. O selo da câmara desconectada, os alertas e as setas não mudam;
+  - **câmara desconectada (B), selo e caminho:** o selo âmbar de "sem rota" e uma linha tracejada âmbar da porta até o ponto mais perto da rede, sem número. A câmara fica vazia e parada (D122);
+  - **setas na borda (C), gota:** uma gota no fundo Painel, com o ícone do problema e a ponta virada para ele, um pouco para dentro da beirada. A borda é vermelha para inimigo, onda e rainha, e amarela para os gargalos, e há um número quando vários problemas estão na mesma direção (D93).
+- **Alternativas:**
+  - de longe: (A) só o pulso; (C) selo em todos os zooms;
+  - desconectada: (A) só o selo; (C) câmara apagada; (B com o número de células que faltam);
+  - setas: (A) disco com ponta (D93); (B) aba colada na beirada (era a recomendada).
+- **Motivo:** escolha do usuário. O selo de longe deixa decidir de longe (D107), e a configuração deixa quem prefere a tela limpa desligar. A linha mostra para onde cavar, e o número não fazia falta. A gota ficou mais visível.
+- **Fome:** a regra foi decidida na D127 e na D128, e o sinal na D129.
+
+### D127. Fome sem mortes: as formigas param e esperam (resolve a Q37)
+- **Status:** Provisória (calibrar no protótipo 1, Q38) · **Data:** 2026-11-30 · **Etapa:** (c2), com efeito na (b) · **Atualiza:** D24, D126 · **Detalha:** 02 §5.3, §8 e §9, 03 §9
+- **Atualizada por D128 (2026-11-30):** a rainha volta a poder morrer de fome: ela perde vida aos poucos enquanto falta fungo. As outras formigas continuam só parando.
+- **Decisão:**
+  - **ninguém morre de fome, nem a rainha.** A fome deixa de ser derrota: a única derrota é a rainha morta por inimigos;
+  - **a manutenção continua:** toda formiga consome fungo por minuto, e as castas de combate consomem mais (D24);
+  - **quando o fungo acaba, as formigas param, em ordem.** A colônia dá o fungo que ainda chega primeiro para a **cadeia do fungo** (cortar folha, levar a folha até o jardim e cuidar do jardim). Quem não come para de trabalhar e vai esperar junto do depósito, nesta ordem: reserva → castas de combate → escavação → outros transportes e câmaras → cadeia do fungo. Elas param aos poucos, não todas de uma vez;
+  - **quando o fungo volta,** as paradas voltam ao trabalho na ordem contrária;
+  - **a rainha só põe ovos com o saldo de fungo positivo,** e as larvas param de crescer com o fungo zerado. Assim a colônia para de crescer antes de passar do que o fungo sustenta;
+  - **aviso antes da fome:** com o saldo negativo, a ilha do fungo mostra quanto tempo falta para acabar ("acaba em 1:20"); no outono, mostra se o estoque cobre o inverno (02 §9). Quando a fome começa, aparece um alerta abaixo das ilhas (D123). O visual vai na rodada 16b;
+  - **tutorial:** a primeira fome acontece num momento guiado do primeiro inverno (D63).
+- **Alternativas:**
+  - manter as mortes da D24 (1 adulta a cada 10 s e a rainha em 60 s);
+  - lentidão de todas as formigas: atinge também quem produz o fungo, a colônia lenta produz menos e não sai da fome;
+  - sem manutenção: o fungo só cria formigas e melhora câmaras. Perde o custo contínuo dos soldados, o limite da população e o peso do inverno.
+- **Motivo:** escolha do usuário, que não quer formigas morrendo de fome. A regra mantém os três trabalhos da fome: o custo contínuo, o limite da população pela economia e o peso do inverno. A cadeia do fungo come primeiro, então sempre há saída. As formigas paradas no depósito mostram o problema no mapa, num lugar que o jogador conhece, e o erro tem conserto. Com as mortes, uma formiga sumindo a cada 10 s era difícil de ver de longe, e o erro era para sempre.
+- **Risco: ficar fácil demais.** O usuário pediu atenção especial ao balanceamento (Q38). A pressão vem da defesa parada nas ondas, do crescimento parado e do objetivo atrasado. Se isso não bastar, as alavancas são, em ordem:
+  1. a ordem de parar (combate antes da reserva, ou a guarda parada mais cedo);
+  2. a velocidade com que as formigas param e voltam;
+  3. o consumo por casta e o estoque do inverno;
+  4. formigas paradas por muito tempo indo embora do ninho (sem morrer);
+  5. mortes só no Difícil. Isso exige rever a D69, que diz que a economia não muda entre dificuldades.
+
+### D128. A rainha pode morrer de fome
+- **Status:** Provisória (calibrar no protótipo 1, Q38) · **Data:** 2026-11-30 · **Etapa:** (c2), com efeito na (b) · **Atualiza:** D127 · **Detalha:** 02 §5.3 e §8
+- **Decisão:**
+  - as formigas continuam sem morrer de fome: elas param e esperam no depósito (D127);
+  - **a rainha sim:** enquanto falta fungo, ela perde vida aos poucos (proposta: de 100% a 0 em 90 s). Quando o fungo volta, ela recupera devagar (proposta: 1% por segundo). Se a vida chegar a 0, é **derrota**;
+  - a vida é a mesma do combate: fome e ataque somam;
+  - o alerta da fome mostra a vida da rainha (D129).
+- **Derrotas:** a rainha morta por inimigos ou pela fome. O "fim sem vitória" (02 §8) continua igual.
+- **Alternativas:**
+  - só a derrota por ataque (D127);
+  - morte da rainha depois de um tempo fixo de fome, como os 60 s da D24: mais simples, mas várias fomes curtas seguidas não pesariam nada;
+  - colônia sem operárias como derrota; câmara real alagada como derrota.
+- **Motivo:** o usuário quer mais de uma forma de perder. Com a vida caindo aos poucos, uma fome curta assusta e não mata, e um inverno sem estoque volta a ser perigoso. É também a resposta mais direta ao risco de a fome ficar fácil demais (Q38).
+
+### D129. O sinal da fome (rodada 16b)
+- **Status:** Decidida · **Data:** 2026-11-30 · **Etapa:** (c2) · **Detalha:** D123, D126, D127, D128, 03 §6.1 e §9
+- **Decisão (rodada 16b, vista em `prototipo-arte/catalogo/modelos.html`):**
+  - **previsão (C), anel que esvazia:** com o saldo negativo, um anel em volta do ícone do fungo, na ilha da colônia, esvazia até o fungo acabar, com o tempo ao lado ("1:22"). O anel e o tempo ficam âmbar e, com menos de 30 s, vermelhos. Com a fome, o tempo vira "sem fungo";
+  - **inverno (B), barra sobre o inverno:** no outono, logo abaixo do trecho do inverno na linha das estações, uma barra mostra até onde o estoque de fungo dura. O que falta fica tracejado em vermelho; quando o estoque cobre, aparece um ✓ verde;
+  - **formigas paradas (B), grupo com balão:** as formigas com fome esperam dentro do depósito, e um balão de 24 dp com o fungo vazio fica acima da câmara;
+  - **alerta:** quando a fome começa, o alerta vermelho abaixo das ilhas (o lugar da rainha, D123) mostra "Fome", quantas formigas pararam e a vida da rainha (D128). Tocar leva ao depósito.
+- **Alternativas:**
+  - previsão: (A) só o saldo; (B) "acaba em 1:22" embaixo do saldo (era a recomendada);
+  - inverno: (A) texto na ilha; (C) nada no outono;
+  - paradas: (A) fila na porta do depósito; (C) grupo apagado, sem cor;
+  - alerta: borda vermelha de 4 dp ou vinheta na tela (rodada 16).
+- **Motivo:** escolha do usuário. O anel lê de relance, a barra mostra no próprio ano se o fungo chega à primavera, e o balão diz o porquê das formigas paradas. O usuário temia que o jogador não visse a fome chegando: a previsão e a barra avisam minutos antes.
+
 ---
 
 ## Questões em aberto
@@ -1493,3 +1562,5 @@
 | ~~Q34~~ | ~~Visual das estruturas e câmaras?~~ **Resolvida por D101 a D105** (cúpula de chão plano, conteúdo real, tinta sem borda, indicadores na cena, tamanho por tipo). | — |
 | ~~Q35~~ | ~~Rever o visual das estruturas e câmaras?~~ **Resolvida por D124** (arco cheio, terra batida, brilho do trabalho, ofício mais presente). | — |
 | ~~Q36~~ | ~~Refazer a barra de cima da tela de jogo?~~ **Resolvida por D123** (ilhas flutuantes, linha das estações com o inimigo de cada onda, fungo em destaque, rainha só como alerta). | — |
+| ~~Q37~~ | ~~Fome: manter as mortes da D24 ou trocar?~~ **Resolvida por D127** (as formigas param e esperam no depósito, sem mortes; a rainha só põe ovos com o saldo positivo). | — |
+| Q38 | Calibrar a fome (D127, D128) para não ficar fácil demais: medir o tempo em fome, as formigas paradas, as ondas perdidas com a guarda parada e quanto a vida da rainha cai. Se faltar pressão, usar as alavancas da D127 | Protótipo 1 |

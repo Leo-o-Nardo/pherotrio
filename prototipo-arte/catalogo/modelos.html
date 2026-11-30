@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pherotrio · Modelos da rodada 15c</title>
+<title>Pherotrio · Modelos da rodada 16b</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -45,137 +45,186 @@
   #resumo { margin-top: 26px; background: var(--painel); border: 1px solid #2E2620; border-radius: 14px; padding: 14px; }
   #resumo p { margin: 4px 0; }
   @media (max-width: 420px) { main { padding: 0 8px 80px; } .card { padding: 10px 8px; } }
+  #sel .in { flex-wrap: wrap; row-gap: 6px; } /* rodada 16: quatro grupos em duas linhas */
 </style>
 <script src="arte.js?v=129"></script>
 </head>
 <body>
 <header>
-  <h1>Rodada 15c · Parede do túnel e batente (D125)</h1>
-  <p>Na rodada 15b você escolheu a faixa B, igual à da câmara, com o fio de luz, e manter o batente. Decidida (D125): a faixa fina e o lintel com a soleira da D114. As outras opções ficam para comparar. Cada modelo é a sua escolha atual com só aquela parte trocada. <a href="index.html">Voltar ao catálogo</a>.</p>
+  <h1>Rodada 16b · O sinal da fome (D129)</h1>
+  <p>Decidida (D129): anel que esvazia, barra sobre o inverno e grupo com balão; o alerta mostra a vida da rainha, que pode morrer de fome (D128). As outras opções ficam para comparar. Pela D127, as formigas não morrem de fome: quando o fungo acaba, as formigas param em ordem e esperam junto do depósito, e a rainha só põe ovos com o saldo positivo. O medo é o jogador não ver a fome chegando, então são três perguntas: a previsão na ilha do fungo, o estoque para o inverno e as formigas paradas no mapa. O alerta abaixo das ilhas, quando a fome começa, vem da rodada 16. Cada modelo é a sua escolha atual com só aquela parte trocada. <a href="index.html">Voltar ao catálogo</a>.</p>
 </header>
 <div id="sel"><div class="in" id="selIn"></div></div>
 <main id="main"></main>
 <script>
-const A = window.Arte, C = A.C;
+const A = window.Arte, C = A.C, TAU = Math.PI * 2;
 const DPR = Math.min(window.devicePixelRatio || 1, 3);
-const REC = { esp: 'B', batente: 'B' };
-const SEL = { esp: 'C', batente: 'A' }; // escolha do usuário (D125)
+const FONTE = "'Atkinson Hyperlegible', system-ui, sans-serif";
+const AMBAR = '#F5B841', INV = '#8FB3C2';
+const REC = { previsao: 'B', inverno: 'B', paradas: 'B' };
+const SEL = { previsao: 'C', inverno: 'B', paradas: 'B' }; // escolha do usuário (D129)
 const OP = {
-  esp: {
-    A: { nome: 'A · Igual à câmara (15b)', desc: 'A faixa escura com a mesma largura da parede da câmara.', p: 'Túnel e câmara com a mesma parede', c: 'A rede inteira fica grossa e escura' },
-    B: { nome: 'B · Média', desc: 'A faixa com uns dois terços da largura.', p: 'Ainda lê como a mesma terra da câmara, com a rede mais leve', c: 'Um degrau pequeno na porta, onde encontra a parede da câmara' },
-    C: { nome: 'C · Fina', desc: 'Só um contorno de terra batida, perto da metade.', p: 'A rede fica leve e o túnel mais fino', c: 'Quase vira um contorno; o degrau na porta aparece mais' },
+  previsao: {
+    A: { nome: 'A · Só o saldo (hoje)', desc: 'O saldo por minuto fica vermelho quando é negativo.', p: 'O mais limpo', c: 'O jogador tem que fazer a conta de quando o fungo acaba' },
+    B: { nome: 'B · "Acaba em"', desc: 'Embaixo do saldo, quanto tempo falta para o fungo acabar: âmbar e, com menos de 30 s, vermelho.', p: 'Diz o que importa, com tempo para agir', c: 'Mais uma linha de texto na ilha' },
+    C: { nome: 'C · Anel que esvazia', desc: 'Um anel em volta do ícone do fungo esvazia até acabar, com o tempo ao lado.', p: 'Dá para ler de relance, sem ler o número', c: 'O anel pequeno é difícil de comparar; ocupa mais' },
   },
-  batente: {
-    A: { nome: 'A · Lintel e soleira (D114)', desc: 'Uma régua clara de terra batida sobre o túnel e outra no chão da porta.', p: 'Já conhecido', c: 'A régua reta não combina com o arco da câmara e some na faixa escura' },
-    B: { nome: 'B · Arco de porta', desc: 'Um arco claro de terra batida abraça a boca do túnel na parede, como a moldura de uma porta. A soleira continua.', p: 'Combina com o arco da câmara e marca bem a entrada', c: 'Mais uma curva no encontro' },
-    C: { nome: 'C · Boca alargada', desc: 'O túnel se abre um pouco antes da parede, como um funil, e a faixa acompanha. Sem peça a mais.', p: 'Orgânico, parece cavado por formigas', c: 'A porta fica marcada só pela forma' },
+  inverno: {
+    A: { nome: 'A · Texto na ilha', desc: 'No outono, a ilha do tempo ganha uma linha: "Estoque para o inverno: 45 de 60".', p: 'Exato', c: 'A ilha fica mais alta, e texto passa batido' },
+    B: { nome: 'B · Barra sobre o inverno', desc: 'No outono, sobre o trecho do inverno na linha das estações, uma barra mostra até onde o estoque dura. O que falta fica tracejado em vermelho.', p: 'Mostra no próprio ano até onde o fungo vai', c: 'É preciso aprender o que a barra quer dizer' },
+    C: { nome: 'C · Nada no outono', desc: 'Só a previsão da ilha do fungo, quando o saldo ficar negativo.', p: 'A barra de cima continua limpa', c: 'No inverno, o aviso chega tarde: já não há folha' },
+  },
+  paradas: {
+    A: { nome: 'A · Fila na porta', desc: 'As formigas paradas fazem fila no túnel, do lado de fora do depósito.', p: 'Usa a fila, que o jogador já conhece', c: 'Parece um túnel engarrafado, não fome' },
+    B: { nome: 'B · Grupo com balão', desc: 'Elas esperam dentro do depósito, e um balão com o fungo vazio fica sobre o grupo (24 dp).', p: 'O balão diz o porquê, e é visível de longe', c: 'Mais um ícone no mapa' },
+    C: { nome: 'C · Grupo apagado', desc: 'Elas esperam dentro do depósito, sem cor e quase paradas.', p: 'Sem ícone; a cena conta sozinha', c: 'De longe, some no meio do resto' },
   },
 };
-const ROT = { esp: 'Espessura', batente: 'Batente' };
+const ROT = { previsao: 'Previsão', inverno: 'Inverno', paradas: 'Paradas' };
 function el(tag, cls, html, parent) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
+function ilha(ctx, x, y, w, h) { ctx.fillStyle = 'rgba(33,27,23,0.84)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1; ctx.stroke(); }
+function txt(ctx, s, x, y, tam, cor, peso, al) { ctx.font = (peso || 400) + ' ' + tam + 'px ' + FONTE; ctx.fillStyle = cor; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); return ctx.measureText(s).width; }
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
-// ---------- faixa de terra batida no túnel (B da 15b), em três espessuras ----------
-function caminho(ctx, p) { ctx.beginPath(); p.pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); }
-function faixaB(h1, h2) {
-  return (ctx, p, w, z, st, fase, s0, s1) => {
-    if (A.LOD(z) === 'geral') return; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    if (fase === 'antes') { caminho(ctx, p); ctx.strokeStyle = 'rgba(70,52,38,0.45)'; ctx.lineWidth = w + h1; ctx.stroke(); caminho(ctx, p); ctx.strokeStyle = 'rgba(52,39,29,0.6)'; ctx.lineWidth = w + h2; ctx.stroke(); return; }
-    if (st === 'alagado') return;
-    if (fase === 'porta') { const pts = []; for (let t = s0; t <= s1; t += 0.03) pts.push(A.at(p, t)); p = { pts }; ctx.lineCap = 'butt'; }
-    caminho(ctx, p); ctx.strokeStyle = 'rgba(255,232,200,0.13)'; ctx.lineWidth = w; ctx.stroke();
-    caminho(ctx, p); ctx.strokeStyle = C.base; ctx.lineWidth = Math.max(w - 0.1, w * 0.55); ctx.stroke();
-  };
+// ---------- ilha do tempo ----------
+const ESTACOES = [['Outono', '#D9894A'], ['Inverno', INV], ['Primavera', '#9BD37E'], ['Verão', '#F5B841']];
+function ilhaTempo(ctx, W, T, o) {
+  const alto = o.inverno === 'A' && o.outono, h = alto ? 58 : 44, est = o.outono ? 0 : 2;
+  ilha(ctx, 8, 8, W - 16, h);
+  txt(ctx, ESTACOES[est][0], 18, 22, 13, ESTACOES[est][1], 700); txt(ctx, '★ ' + (o.outono ? '9:40' : '5:24'), 18, 40, 11, C.txt2);
+  const x0 = 96, x1 = W - 34, yl = 37, seg = i => [x0 + (x1 - x0) * i / 4, x0 + (x1 - x0) * (i + 1) / 4 - 2], cur = x0 + (x1 - x0) * (o.outono ? 0.16 : 0.56);
+  ESTACOES.forEach(([, c], i) => { const [a, b] = seg(i); ctx.fillStyle = A.mix(c, '#000000', 0.55); ctx.fillRect(a, yl - 2, b - a, 4); const bb = Math.min(cur, b); if (bb > a) { ctx.fillStyle = c; ctx.fillRect(a, yl - 2, bb - a, 4); } });
+  ctx.fillStyle = C.txt; ctx.fillRect(cur - 1, yl - 7, 2, 14);
+  [0.4, 0.68, 0.88].forEach(t => { const x = x0 + (x1 - x0) * t; ctx.fillStyle = C.painel; ctx.beginPath(); ctx.arc(x, 21, 8, 0, TAU); ctx.fill(); ctx.strokeStyle = C.borda; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = C.txt2; ctx.beginPath(); ctx.ellipse(x, 21, 4, 2.6, 0, 0, TAU); ctx.fill(); });
+  txt(ctx, '★', x1 + 12, yl, 13, '#F5B841', 700, 'center');
+  if (o.outono && o.inverno === 'B') {
+    // barra do estoque sobre o trecho do inverno
+    const [a, b] = seg(1), k = Math.min(1, o.estoque / 60), xm = a + (b - a) * k, y = yl + 7; // logo abaixo da linha, longe das ondas
+    ctx.fillStyle = INV; ctx.beginPath(); ctx.roundRect(a, y - 2, xm - a, 4, 2); ctx.fill();
+    if (k < 1) { ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = C.perigo; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xm + 3, y); ctx.lineTo(b, y); ctx.stroke(); ctx.restore(); }
+    else { ctx.strokeStyle = C.veg; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(b + 2, y); ctx.lineTo(b + 5, y + 3); ctx.lineTo(b + 10, y - 4); ctx.stroke(); }
+  }
+  if (alto) { const ok = o.estoque >= 60; txt(ctx, 'Estoque para o inverno: ' + o.estoque + ' de 60', 18, 54, 11, ok ? C.veg : AMBAR, 700); }
+  return 8 + h;
 }
-const ESP = { A: faixaB(0.26, 0.12), B: faixaB(0.17, 0.08), C: faixaB(0.11, 0.05) };
-const LARGURA = { A: 0.26, B: 0.17, C: 0.11 };
 
-// ---------- forma do batente ----------
-const TOPO = '#8E765C', BAT = A.mix(C.base, TOPO, 0.42), LUZ = A.mix(TOPO, '#FFFFFF', 0.18);
-// lado do chão nas portas de lado (vira soleira)
-const ehChao = (g, k) => g.porta !== 'T' && (g.porta === 'R' ? -k : k) > 0;
-function soleira(ctx, g, z) {
-  if (g.porta === 'T') return; const sd = g.porta === 'R' ? 1 : -1, wx = sd > 0 ? g.x1 : g.x0;
-  ctx.fillStyle = BAT; ctx.beginPath(); ctx.roundRect(Math.min(wx - sd * 0.24, wx + sd * 0.12), g.yb - 0.02, 0.36, Math.max(0.06, 2 / z), 0.02); ctx.fill();
+// ---------- ilha da colônia, com a previsão ----------
+function ilhaColonia(ctx, W, y, T, o) {
+  const fungo = o.fungo, saldo = '−8', resta = fungo / 8 * 60, urg = resta < 30, fome = fungo <= 0;
+  const corT = fome || urg ? C.perigo : AMBAR, tempo = fome ? 'sem fungo' : 'acaba em ' + mmss(resta);
+  ctx.font = '700 11px ' + FONTE; const wT = ctx.measureText(tempo).width;
+  const wEsq = o.previsao === 'B' ? Math.max(48, wT) : o.previsao === 'C' ? 76 : 48, w = 58 + wEsq + 92;
+  ilha(ctx, 8, y, w, 40); const cy = y + 20;
+  if (o.previsao === 'C') {
+    const r = 13, k = fome ? 0 : Math.min(1, resta / 180);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(26, cy, r, 0, TAU); ctx.stroke();
+    if (k > 0) { ctx.strokeStyle = corT; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(26, cy, r, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke(); }
+  }
+  A.item(ctx, 'fungo', 26, cy, o.previsao === 'C' ? 14 : 18, { gray: fome });
+  txt(ctx, String(fungo), 44, cy, 16, C.txt, 700);
+  const xs = 44 + (fungo >= 10 ? 22 : 13);
+  if (o.previsao === 'A') txt(ctx, saldo + '/min', xs, cy, 11, C.perigo, 700);
+  if (o.previsao === 'B') { txt(ctx, saldo + '/min', xs, cy - 8, 11, C.perigo, 700); txt(ctx, tempo, xs, cy + 8, 11, corT, 700); }
+  if (o.previsao === 'C') { txt(ctx, saldo + '/min', xs, cy - 8, 11, C.perigo, 700); txt(ctx, fome ? 'sem fungo' : mmss(resta), xs, cy + 8, 11, corT, 700); }
+  const xa = 8 + w - 92; A.icone(ctx, 'aladas', xa + 12, cy, 15, C.txt2); txt(ctx, '0/6', xa + 23, cy, 12, C.txt2); A.icone(ctx, 'populacao', xa + 58, cy, 15, C.txt2); txt(ctx, '30', xa + 69, cy, 12, C.txt2);
+  ilha(ctx, W - 98, y, 42, 40); A.icone(ctx, 'pausa', W - 77, cy, 16, C.txt);
+  ilha(ctx, W - 50, y, 42, 40); txt(ctx, '1×', W - 29, cy, 14, C.txt, 700, 'center');
+  return y + 40;
 }
-const BATENTE = {
-  A: null,
-  // arco claro em volta da boca do túnel, com o centro dentro da câmara: lê como a moldura de uma porta
-  B(ctx, p, g, sw, w, z) {
-    if (A.LOD(z) === 'geral') return;
-    const q = A.at(p, sw), tx = Math.cos(q.ang), ty = Math.sin(q.ang), nx = -ty, ny = tx;
-    const e = Math.max(0.06, 2 / z), R = w / 2 + LARGURA[SEL_ATUAL.esp] / 2 + 0.06;
-    const t0 = Math.asin(Math.min(0.99, (w / 2 + e * 0.5) / R)), t1 = Math.min(1.5, t0 + 0.8), d = R * Math.cos(t0);
-    const cx = q.x + tx * d, cy = q.y + ty * d; // centro para dentro da câmara: o arco nasce na borda do túnel e sobe pela parede
-    ctx.lineCap = 'round';
-    [-1, 1].forEach(k => {
-      if (ehChao(g, k)) return;
-      const arco = (r, cor, lw) => { ctx.strokeStyle = cor; ctx.lineWidth = lw; ctx.beginPath(); for (let i = 0; i <= 14; i++) { const th = t0 + (t1 - t0) * i / 14, u = -Math.cos(th) * r, v = Math.sin(th) * r * k; const x = cx + tx * u + nx * v, y = cy + ty * u + ny * v; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); };
-      arco(R, 'rgba(40,30,22,0.35)', e + 0.03); arco(R, BAT, e); arco(R - e * 0.25, LUZ, Math.max(1 / z, e * 0.25));
-    });
-    soleira(ctx, g, z);
-  },
-  // o túnel se abre como um funil antes da parede; a faixa acompanha
-  C(ctx, p, g, sw, w, z) {
-    if (A.LOD(z) === 'geral') return;
-    const L = 0.55, ab = Math.max(0.08, w * 0.35), h = LARGURA[SEL_ATUAL.esp] / 2, s0 = Math.max(0, sw - L);
-    const lados = [-1, 1].filter(k => !ehChao(g, k));
-    // a faixa do túnel é translúcida; para não somar duas vezes, pega a cor do solo ao lado e pinta opaco
-    const solo = (k) => { const q = A.at(p, s0), o = w / 2 + ab + h + 0.2, x = q.x - Math.sin(q.ang) * k * o, y = q.y + Math.cos(q.ang) * k * o, m = ctx.getTransform(), d = ctx.getImageData(Math.round(m.a * x + m.c * y + m.e), Math.round(m.b * x + m.d * y + m.f), 1, 1).data; return [d[0], d[1], d[2]]; };
-    const sobre = (b, c, a) => b.map((v, i) => Math.round(v * (1 - a) + c[i] * a)), rgb = c => 'rgb(' + c.join(',') + ')';
-    lados.forEach(k => {
-      const borda = (extra) => { const pts = []; for (let s = s0; s <= sw + 1e-6; s += 0.025) { const q = A.at(p, Math.min(s, sw)), u = (s - s0) / (sw - s0 || 1), nx = -Math.sin(q.ang) * k, ny = Math.cos(q.ang) * k, o = w / 2 + ab * u * u + extra; pts.push([q.x + nx * o, q.y + ny * o]); } return pts; };
-      const leque = (extra, cor) => { const out = borda(extra), inn = borda(-w / 2 + 0.001 - (extra > 0 ? 0 : 0)); ctx.fillStyle = cor; ctx.beginPath(); out.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); for (let i = inn.length - 1; i >= 0; i--) ctx.lineTo(inn[i][0], inn[i][1]); ctx.closePath(); ctx.fill(); };
-      const c1 = sobre(solo(k), [70, 52, 38], 0.45), c2 = sobre(c1, [52, 39, 29], 0.6);
-      leque(h, rgb(c1)); leque(h * 0.45, rgb(c2));
-      leque(0, C.base);
-      const luz = borda(-0.025); ctx.strokeStyle = 'rgba(255,232,200,0.13)'; ctx.lineWidth = 0.05; ctx.lineCap = 'butt'; ctx.beginPath(); luz.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
-    });
-  },
-};
-let SEL_ATUAL = SEL;
-const PADRAO = { faixa: A.faixaTunelHook || null, bat: A.batenteHook || null }; // D125: faixa fina, batente da D114
-function aplica(cfg) { SEL_ATUAL = cfg; A.faixaTunelHook = ESP[cfg.esp]; A.batenteHook = BATENTE[cfg.batente]; }
+function alertaFome(ctx, y, T, n, vida) {
+  const s = n + ' paradas'; ctx.font = '400 12px ' + FONTE; const x = 8, h = 34, ws = ctx.measureText(s).width, w = 88 + ws + 14 + 70;
+  ctx.fillStyle = 'rgba(58,18,22,0.94)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 17); ctx.fill();
+  ctx.strokeStyle = A.mix('#6A2A2E', C.perigo, 0.35 + 0.65 * A.pulse(T, 1, 1)); ctx.lineWidth = 2; ctx.stroke();
+  A.item(ctx, 'fungo', x + 20, y + h / 2, 16, { gray: true });
+  txt(ctx, 'Fome', x + 36, y + h / 2, 14, C.perigo, 700); txt(ctx, s, x + 76, y + h / 2, 12, C.txt);
+  // vida da rainha, que cai enquanto falta fungo (D128)
+  const xr = x + 76 + ws + 14; A.icone(ctx, 'rainha', xr + 8, y + h / 2, 15, C.txt);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.roundRect(xr + 20, y + h / 2 - 3, 40, 6, 3); ctx.fill();
+  ctx.fillStyle = C.perigo; ctx.beginPath(); ctx.roundRect(xr + 20, y + h / 2 - 3, 40 * (vida == null ? 0.7 : vida), 6, 3); ctx.fill();
+}
+function fundo(ctx, W, H) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8E765C'); g.addColorStop(1, '#7C654E'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 
-// ---------- cenas ----------
+// ---------- depósito com as formigas paradas ----------
 const ES = id => A.ESTRUTURAS.find(e => e.id === id);
-const DIR = id => Object.assign({}, ES(id), { porta: 'R' });
+let depVazio = false;
+{ const h0 = A.conteudoHook; A.conteudoHook = (ctx, sp, g, st, z, T, tags) => {
+  if (!(depVazio && sp.id === 'deposito')) return h0 ? h0(ctx, sp, g, st, z, T, tags) : false;
+  let x = g.x0 + 0.12; [['fungo', 0], ['nectar', 1], ['proteina', 1]].forEach(([k, n]) => { const p = A.pile(ctx, k, n, x, 1, g.floor, 2, z, tags); x = p.x + p.w + 0.1; });
+  return true;
+}; }
+const PARADAS = 7;
+function cenaDep(ctx, z, T, tags, cfg, extra) {
+  A.solo(ctx, -12, -8, 40, 30, z, 5, 40);
+  const N = { x: 1.4, y: 2.95 };
+  A.tunel(ctx, A.curve({ x: -10, y: 3.2 }, N, 0.05), 2, 'livre', z, { T, formigas: 0.25, dir: 'duplo', tags });
+  A.tunel(ctx, A.curve(N, { x: 2.2, y: 12 }, 0.1), 1, 'livre', z, { T, formigas: 0.25, dir: 'duplo', tags });
+  depVazio = true;
+  const sp = Object.assign({}, ES('deposito'), { porta: 'L' });
+  let r;
+  try { r = A.ligacao(ctx, sp, 2.9, 1.0, N, 2, z, { T, tags, seed: 4, est: 'produzindo', formigas: 0.4, dir: 'duplo', fila: cfg.paradas === 'A' ? PARADAS : 0 }); }
+  finally { depVazio = false; }
+  A.no(ctx, N.x, N.y, 2, z);
+  const g = r.g; extra.g = g;
+  if (cfg.paradas !== 'A') {
+    if (cfg.paradas === 'C') { ctx.save(); ctx.filter = 'grayscale(1) brightness(0.8)'; }
+    for (let i = 0; i < PARADAS; i++) { const x = g.x0 + 0.75 + i * (g.x1 - g.x0 - 1.05) / (PARADAS - 1), ang = (i % 3 === 1) ? 0 : Math.PI; A.ant(ctx, 'operaria', x, g.floor - 0.08 - (i % 2) * 0.05, ang + Math.sin(T * 0.7 + i) * 0.03, z, { nod: cfg.paradas === 'C' ? 0 : Math.sin(T * 1.3 + i * 2) * 0.25 }); }
+    if (cfg.paradas === 'C') ctx.restore();
+  }
+}
+function balao(ctx, x, y) {
+  ctx.fillStyle = C.painel; ctx.strokeStyle = C.perigo; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, 13, Math.PI / 2 + 0.45, Math.PI / 2 - 0.45 + TAU); ctx.lineTo(x, y + 19); ctx.closePath(); ctx.fill(); ctx.stroke();
+  A.item(ctx, 'fungo', x, y, 14, { gray: true });
+  ctx.strokeStyle = C.perigo; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 6, y + 6); ctx.lineTo(x + 6, y - 6); ctx.stroke();
+}
+
+// ---------- quadros ----------
 const views = [];
 const io = new IntersectionObserver(es => es.forEach(e => { e.target._v.vis = e.isIntersecting; }), { rootMargin: '120px' });
-function quadro(parent, cfgF, H, z, cena) {
-  const q = el('div', 'quadro', null, parent), cv = el('canvas', null, null, q);
-  cv.width = 360 * DPR; cv.height = H * DPR;
-  const v = { cv, ctx: cv.getContext('2d'), z, w: 360 / z, h: H / z, cena, cfgF, vis: false }; cv._v = v; views.push(v); io.observe(cv);
-  return q;
-}
-function cenaMedia(ctx, z, T, tags) {
-  A.solo(ctx, -1, -1, 18, 12, z, 3, 40);
-  const NO = { x: 4.7, y: 2.75 };
-  A.tunel(ctx, A.curve({ x: -0.6, y: 2.9 }, NO, 0.1), 2, 'livre', z, { T, formigas: 1.2, dir: 'duplo', tags });
-  A.tunel(ctx, A.curve(NO, { x: 11.6, y: 3.4 }, -0.1), 1, 'quase', z, { T, formigas: 1, dir: 'ida', tags });
-  A.ligacao(ctx, DIR('jardim'), 0.4, 0.55, NO, 2, z, { T, tags, seed: 3, formigas: 2, dir: 'duplo' });
-  A.ligacao(ctx, Object.assign({}, ES('posto'), { porta: 'L' }), 6.3, 1.0, NO, 1, z, { T, tags, seed: 6, est: 'pronta' });
-  A.ligacao(ctx, DIR('real'), 0.6, 3.5, NO, 2, z, { T, tags, seed: 4, formigas: 1, dir: 'ida' });
-  A.ligacao(ctx, Object.assign({}, ES('olaria'), { porta: 'L' }), 6.4, 4.6, NO, 1, z, { T, tags, seed: 8, est: 'falta_ing' });
-  A.no(ctx, NO.x, NO.y, 2, z);
-}
-function cenaPerto(ctx, z, T, tags) {
-  A.solo(ctx, -1, -1, 9, 10, z, 5, 40);
-  const NO = { x: 4.85, y: 1.9 };
-  A.tunel(ctx, A.curve(NO, { x: 6.2, y: 0.2 }, 0.1), 1, 'livre', z, { T, formigas: 1, dir: 'ida', tags });
-  A.ligacao(ctx, DIR('jardim'), 0.3, 0.35, NO, 2, z, { T, tags, seed: 3, formigas: 2, dir: 'duplo' });
-  A.ligacao(ctx, DIR('bercario'), 0.3, 2.35, NO, 2, z, { T, tags, seed: 5, formigas: 1, dir: 'duplo' });
-  A.no(ctx, NO.x, NO.y, 2, z);
+function quadro(parent, cfgF, o, cap) {
+  const box = el('div', null, null, parent), q = el('div', 'quadro', null, box), cv = el('canvas', null, null, q);
+  cv.width = 360 * DPR; cv.height = o.H * DPR;
+  const v = Object.assign({ cv, ctx: cv.getContext('2d'), W: 360, cfgF, vis: false }, o); cv._v = v; views.push(v); io.observe(cv);
+  if (cap) el('p', 'cap', cap, box);
+  return box;
 }
 let T = 0;
 function render(v) {
-  const ctx = v.ctx, k = DPR * v.z; A.TEMPO = T; aplica(v.cfgF());
-  ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, v.w, v.h);
-  const tags = []; v.cena(ctx, v.z, T, tags); if (tags.length) A.tagsDraw(ctx, tags, v.z);
-  A.faixaTunelHook = PADRAO.faixa; A.batenteHook = PADRAO.bat;
+  const ctx = v.ctx, cfg = v.cfgF(); A.TEMPO = T;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, v.W, v.H);
+  const extra = {};
+  if (v.z) {
+    const k = DPR * v.z; ctx.setTransform(k, 0, 0, k, -v.ox * k, -v.oy * k);
+    const tags = []; cenaDep(ctx, v.z, T, tags, cfg, extra); if (tags.length) A.tagsDraw(ctx, tags, v.z);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (cfg.paradas === 'B' && extra.g) { const g = extra.g; balao(ctx, (g.cx + 0.35 - v.ox) * v.z, (g.yt - v.oy) * v.z - 22); } // balão acima do teto, apontando para o grupo
+  } else fundo(ctx, v.W, v.H);
+  if (v.hud) v.hud(ctx, v, T, cfg);
 }
 let last = 0;
 function loop(now) { requestAnimationFrame(loop); if (now - last < 33) return; last = now; T = now / 1000; for (const v of views) if (v.vis && v.cv.isConnected) render(v); }
+
+// barra de baixo (simplificada), para o quadro da tela inteira
+function baixo(ctx, W, H) {
+  ctx.fillStyle = '#1B1612'; ctx.fillRect(0, H - 112, W, 112); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, H - 112, W, 1); ctx.fillRect(0, H - 64, W, 1);
+  [['carregar', 8], ['escavar', 4], ['cuidar', 6], ['guardar', 3], ['reserva', 5]].forEach(([k, n], i) => { const x = 22 + i * 64; A.icone(ctx, k, x, H - 88, 18, C.txt2); txt(ctx, String(n), x + 14, H - 88, 13, C.txt, 700); });
+  [['construir', 'Construir', 12], ['expedicao', 'Expedição', 150]].forEach(([k, s, x]) => { ctx.fillStyle = '#2A221C'; ctx.beginPath(); ctx.roundRect(x, H - 56, 128, 48, 12); ctx.fill(); A.icone(ctx, k, x + 24, H - 32, 18, C.txt); txt(ctx, s, x + 40, H - 32, 13, C.txt, 700); });
+  A.icone(ctx, 'menu', W - 32, H - 32, 20, C.txt2);
+}
+const VISTAS = {
+  previsao: [
+    { cap: 'Saldo negativo, 1:22 para acabar', H: 112, hud: (ctx, v, T, c) => { const y = ilhaTempo(ctx, v.W, T, { ...c, outono: false }); ilhaColonia(ctx, v.W, y + 6, T, { ...c, fungo: 11 }); } },
+    { cap: 'Urgente: 0:22 para acabar', H: 112, hud: (ctx, v, T, c) => { const y = ilhaTempo(ctx, v.W, T, { ...c, outono: false }); ilhaColonia(ctx, v.W, y + 6, T, { ...c, fungo: 3 }); } },
+  ],
+  inverno: [
+    { cap: 'Outono: o estoque não cobre (45 de 60)', H: 70, hud: (ctx, v, T, c) => ilhaTempo(ctx, v.W, T, { ...c, outono: true, estoque: 45 }) },
+    { cap: 'Outono: o estoque cobre (72 de 60)', H: 70, hud: (ctx, v, T, c) => ilhaTempo(ctx, v.W, T, { ...c, outono: true, estoque: 72 }) },
+  ],
+  paradas: [
+    { cap: 'Perto · 40 dp', z: 40, H: 160, ox: -0.6, oy: 0.25 },
+    { cap: 'Médio · 22 dp', z: 22, H: 120, ox: -3.6, oy: -0.6 },
+  ],
+};
 
 // ---------- página ----------
 const main = document.getElementById('main'), pickers = [];
@@ -183,12 +232,13 @@ const selIn = document.getElementById('selIn');
 Object.keys(ROT).forEach(d => { const g = el('div', 'grp', '<b>' + ROT[d] + '</b>', selIn); Object.keys(OP[d]).forEach(v => { const c = el('button', 'chip', v, g); c.dataset.d = d; c.dataset.v = v; c.onclick = () => escolher(d, v); }); });
 function secao(id, titulo, lead) { const s = el('section', null, null, main); s.id = id; el('h2', null, titulo, s); el('p', 'lead', lead, s); return s; }
 const secs = {
-  esp: secao('esp', '1. Espessura da faixa no túnel', 'A faixa B da 15b, com o fio de luz. A parede da câmara não muda. De perto (64 dp por célula).'),
-  batente: secao('batente', '2. Forma do batente', 'O que marca onde o túnel entra na câmara (D114).'),
+  previsao: secao('previsao', '1. Previsão na ilha do fungo', 'O saldo ficou negativo. É o aviso mais importante: chega minutos antes da fome.'),
+  inverno: secao('inverno', '2. Estoque para o inverno', 'No outono, o jogador precisa saber se o fungo guardado cobre o inverno, quando não há folha (02 §9).'),
+  paradas: secao('paradas', '3. Formigas paradas no mapa', 'O fungo acabou: 7 formigas pararam e esperam junto do depósito (D127).'),
 };
 const grids = {}; Object.keys(secs).forEach(d => grids[d] = el('div', 'grid', null, secs[d]));
-const s3 = secao('todos', '3. A escolha de perto e no zoom médio', 'Muda junto com a barra de cima. No zoom médio, o túnel da direita está quase cheio: o alerta continua sendo o pulso na borda.');
-const demo3 = el('div', 'demo', null, s3);
+const s4 = secao('todos', '4. Tudo junto, com a fome começando', 'Muda junto com a barra de cima. Fungo zerado: o alerta abaixo das ilhas, com a vida da rainha caindo (D128), e as formigas paradas no depósito.');
+const demo4 = el('div', 'demo', null, s4);
 const res = el('div', null, null, main); res.id = 'resumo';
 function montaTudo() {
   views.length = 0; pickers.length = 0;
@@ -197,13 +247,13 @@ function montaTudo() {
     Object.keys(OP[d]).forEach(k => {
       const o = OP[d][k], c = el('div', 'card', null, grids[d]), hd = el('div', 'hd', null, c); el('h3', null, o.nome, hd); if (REC[d] === k) el('span', 'tag', '⭐ recomendado', hd);
       el('div', 'sub', o.desc + '<br><span style="color:var(--veg)">+</span> ' + o.p + '<br><span style="color:var(--perigo)">−</span> ' + o.c, c);
-      quadro(c, () => ({ ...SEL, [d]: k }), 300, 64, cenaPerto);
+      VISTAS[d].forEach(vs => quadro(c, () => ({ ...SEL, [d]: k }), vs, vs.cap));
       const b = el('button', 'pick', 'Escolher ' + k, c); b.onclick = () => escolher(d, k); pickers.push([c, d, k]);
     });
   });
-  demo3.innerHTML = '';
-  const d1 = el('div', null, null, demo3); quadro(d1, () => SEL, 300, 64, cenaPerto); el('p', 'cap', 'De perto · espessura ' + SEL.esp + ' · batente ' + SEL.batente, d1);
-  const d2 = el('div', null, null, demo3); quadro(d2, () => SEL, 260, 30, cenaMedia); el('p', 'cap', 'Zoom médio (30 dp por célula), com o nó e um túnel quase cheio', d2);
+  demo4.innerHTML = '';
+  quadro(demo4, () => SEL, { z: 26, H: 480, ox: -1.2, oy: -5.6, hud: (ctx, v, T, c) => { const y = ilhaTempo(ctx, v.W, T, { ...c, outono: false }); const y2 = ilhaColonia(ctx, v.W, y + 6, T, { ...c, fungo: 0 }); alertaFome(ctx, y2 + 6, T, PARADAS); baixo(ctx, v.W, v.H); } },
+    'Médio · 26 dp · ' + Object.keys(ROT).map(d => ROT[d] + ' ' + SEL[d]).join(' · '));
 }
 let ultimo = '';
 function escolher(d, v) { SEL[d] = v; atualizar(); }
