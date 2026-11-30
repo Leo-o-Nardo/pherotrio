@@ -493,42 +493,45 @@ Todos os painéis são uma gaveta que expande (D122): sobem curtos, com o essenc
 - Este é o único slider de arrastar do jogo. Ele tem setas nos lados para ajustar de 1 em 1.
 - A linha **Rota** avisa se o caminho passa por túneis estreitos. Pela frente de combate e pela capacidade (D52, D53), túneis estreitos atrasam a expedição.
 
-### 6.7 Antes da fase (briefing)
+### 6.7 Antes da fase (briefing) (D130, D131)
 
-- **Uma tela só, com rolagem:**
-  - mapa em miniatura;
-  - **cardápio da fase:** os galhos da árvore liberados e os favorecidos (D39), mostrados como ícones de recursos e castas;
-  - linha do ano com as ondas e os traços dos inimigos;
-  - meta de aladas e critérios de estrela.
-- **Botões:** "Começar" e "Ver árvore".
-- **Novidades da fase (D51):** quando a fase traz coisas novas, cada uma aparece como um cartão com a forma, uma frase e a espécie que a inspirou (D16).
+- **Um tema por cartão:** um cartão por vez, com "Próximo" e "Pular" sempre à vista, e pontos que mostram em que passo o jogador está. Cada cartão mostra uma coisa só; um resumo com tudo numa tela foi recusado na rodada 17b, por ser informação demais de uma vez.
+- **Ordem dos cartões:**
+  1. **objetivo:** o objetivo, os critérios de estrela e o **cardápio da fase** (os galhos da árvore liberados e os favorecidos, D39, como ícones de recursos e castas);
+  2. **novidades (D51):** um cartão grande para cada coisa nova, com a forma, uma frase, o que entra e o que sai, e a espécie que a inspirou (D16). Uma fase sem novidade pula este passo;
+  3. **mapa:** o mapa em miniatura, com a região nova marcada, e uma frase sobre ela;
+  4. **ano:** a linha do ano com as ondas e os traços dos inimigos, e uma linha por onda.
+- **Botões:** o último cartão tem "Ver árvore" e "Começar". "Pular" leva ao último cartão.
+- **Ao tentar de novo,** o briefing abre no cartão do objetivo, que nesse caso ganha "Ver árvore" e "Começar" (D131).
 
-### 6.8 Fim de fase
+### 6.8 Fim de fase (D130)
 
-- **Vitória:**
-  - estrelas;
-  - aladas que voaram;
-  - três números da partida: pico de população, entregas por minuto e ondas vencidas;
+- **Vitória, cena própria:**
+  - as aladas saem voando da boca do ninho, e as estrelas aparecem uma a uma;
+  - embaixo, as aladas que voaram e três números da partida: pico de população, entregas por minuto e ondas vencidas;
   - "Próxima fase".
-- **Derrota:**
+- **Derrota, cartão sobre o mapa:**
+  - o mapa congela e escurece, e um cartão aparece por cima;
   - a causa em uma frase, como "A rainha morreu: o túnel da esquerda tinha só 1 guarda";
-  - um **replay em linha do tempo** com os três momentos críticos, que levam ao mapa congelado naquele instante;
-  - "Tentar de novo".
+  - uma **linha do tempo** com os três momentos críticos; tocar num momento leva ao mapa congelado naquele instante;
+  - "Tentar de novo" e "Menu".
 - Os textos de causa usam o diagnóstico do `02` §9.
 
-### 6.9 Árvore (consulta)
+### 6.9 Árvore (consulta) (D130, D131)
 
-- **Mostra o grafo do `07` §1** em quatro colunas: natural → N1 → N2 → N3. Ao lado ficam as castas e estruturas que cada recurso libera.
+- **Mostra o grafo do `07` §1** em quatro colunas, natural → N1 → N2 → N3, da esquerda para a direita, que descem até quase o fim da tela. Cada nó tem o ícone e o nome (70 × 64 dp, ícone de 26 dp, nome de 13 dp). Os N3 ficam na altura média dos seus ingredientes.
+- **Painel do item tocado**, embaixo e curto: nome, câmara e tempo em cima; a receita e as castas e estruturas que ele libera lado a lado.
 - **Interação:**
   - tocar num item destaca tudo o que entra nele e tudo o que sai dele;
   - o que a fase não liberou aparece com cadeado.
 - **Abre em pausa**, de qualquer lugar.
 
-### 6.10 Menu principal e campanha
+### 6.10 Menu principal e campanha (D130)
 
-- **Menu principal:** Campanha, Sandbox, Configurações e Créditos.
-- **Campanha:** um mapa vertical de cerca de 15 fases (D51), cada uma com estrelas. As fases bloqueadas mostram só o número.
+- **Menu principal, formigueiro vivo:** o ninho em corte ao fundo, com as formigas trabalhando, o nome no céu e os botões embaixo: Campanha, Sandbox, Configurações e Créditos. O logotipo fica para depois.
+- **Campanha, descendo no solo:** um mapa vertical de 15 fases (D51). Cada fase é uma câmara, ligada à seguinte por um túnel que desce, e cada arco é uma camada do solo, com a sua cor. As fases vencidas mostram as estrelas, a atual pulsa em âmbar, e as bloqueadas são câmaras tracejadas, só com o número. As fases de aladas têm o ícone da alada.
 - **Sandbox:** escolhe tamanho do mapa, estações e galhos liberados. O detalhe vai para o `04`.
+- **Configurações:** música e efeitos (§15), pausa automática (D36), selos de longe (D126), movimento reduzido e tamanho do texto (§11) e idioma.
 
 ## 7. Fluxo de navegação
 

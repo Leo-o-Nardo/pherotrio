@@ -1520,6 +1520,43 @@
   - alerta: borda vermelha de 4 dp ou vinheta na tela (rodada 16).
 - **Motivo:** escolha do usuário. O anel lê de relance, a barra mostra no próprio ano se o fungo chega à primavera, e o balão diz o porquê das formigas paradas. O usuário temia que o jogador não visse a fome chegando: a previsão e a barra avisam minutos antes.
 
+### D130. As telas fora da partida (rodada 17)
+- **Status:** Decidida (a árvore e os cartões do briefing foram completados pela D131) · **Data:** 2026-11-30 · **Etapa:** (c2) · **Detalha:** 03 §6.7 a §6.10, §7
+- **Decisão (rodada 17, vista em `prototipo-arte/catalogo/modelos.html`):**
+  - **menu (A), formigueiro vivo:** o ninho em corte ao fundo, com as formigas trabalhando, o nome no céu e os botões embaixo (Campanha, Sandbox, Configurações e Créditos). O nome está em texto; o logotipo fica para depois;
+  - **campanha (A), descendo no solo:** cada fase é uma câmara, ligada à seguinte por um túnel que desce. Cada arco é uma camada do solo, com a sua cor, então avançar é cavar mais fundo. As fases vencidas têm túnel e estrelas; a atual pulsa em âmbar, com formigas; as bloqueadas são câmaras tracejadas, só com o número. As fases de aladas (5, 10 e 15) têm o ícone da alada;
+  - **briefing (C), passo a passo:** um cartão por vez, com "Próximo" e "Pular" sempre à vista. Cada novidade da fase (D51) ganha um cartão grande, com a forma, uma frase e a espécie que a inspirou (D16). O usuário pediu a opção de pular;
+  - **fim de fase, misto:**
+    - **vitória (B), cena própria:** as aladas saem voando da boca do ninho e as estrelas aparecem uma a uma; embaixo, as aladas que voaram e os três números;
+    - **derrota (A), cartão sobre o mapa:** o mapa congela e escurece, e um cartão mostra a causa numa frase e a linha do tempo com os 3 momentos, que levam ao mapa naquele instante;
+  - **árvore (A), quatro colunas:** natural → N1 → N2 → N3, da esquerda para a direita, com o painel do item tocado embaixo (receita, câmara, tempo e o que libera). O usuário quer testar variações das colunas: rodada 17b;
+  - **configurações:** o rascunho passou sem objeção e vira a base: volumes, pausa automática (desligada, D36), selos de longe (ligados, D126), movimento reduzido, tamanho do texto e idioma.
+- **Alternativas:**
+  - menu: (B) fundo liso com uma cortadeira passando; (C) o último ninho salvo, desfocado;
+  - campanha: (B) lista de cartões por arco; (C) trilha vista de cima, na superfície;
+  - briefing: (A) uma tela com rolagem e "Começar" fixo (era a recomendada); (B) mapa grande e folha com abas;
+  - fim: (A) cartão também na vitória; (B) cena também na derrota, com a câmara real apagada e o gráfico da vida da rainha e da população (era a recomendada para os dois); (C) relatório em texto;
+  - árvore: (B) camadas do solo, de cima para baixo (era a recomendada); (C) lista por nível, com abas.
+- **Motivo:** escolha do usuário. O menu e a campanha mostram o mundo do jogo fora da partida. O passo a passo dá peso a cada novidade. A vitória comemora com o voo das aladas, e a derrota mantém o mapa à vista para o jogador achar onde errou. As quatro colunas leem como receita, da origem ao produto.
+- **Riscos:**
+  - o passo a passo cansa quando a fase se repete (depois de uma derrota) ou quando não traz novidade. A 17b testa um resumo no fim, que abre direto quando o jogador já viu as novidades;
+  - em retrato, as quatro colunas ficam apertadas (nós de 64 dp e nomes de 12 dp). A 17b testa variações.
+- **Rodada 17b (2026-11-30):**
+  - **árvore:** o usuário manteve a A, como está, e recusou as variações (só o caminho, rolagem para o lado, câmaras e túneis). Quer ver se ela fica melhor na vertical ou na horizontal: rodada 17c;
+  - **briefing:** o usuário recusou o resumo no fim (era a recomendada): muita informação ao mesmo tempo, complicado para o jogador. O briefing fica **um tema por cartão**, e a 17c testa variações dele.
+
+### D131. Árvore e cartões do briefing (rodadas 17b e 17c)
+- **Status:** Decidida · **Data:** 2026-11-30 · **Etapa:** (c2) · **Completa:** D130 · **Detalha:** 03 §6.7 e §6.9
+- **Decisão (rodada 17c, vista em `prototipo-arte/catalogo/modelos.html`):**
+  - **árvore (B), horizontal e mais alta:** as quatro colunas da D130 (natural → N1 → N2 → N3, da esquerda para a direita) descem até quase o fim da tela. Os nós passam a 70 × 64 dp, com ícone de 26 dp e nome de 13 dp. Os N3 ficam na altura média dos seus ingredientes. O painel do item tocado fica embaixo, mais curto: nome, câmara e tempo em cima; a receita e o que ele libera lado a lado;
+  - **briefing (B), objetivo primeiro:** um tema por cartão, nesta ordem: objetivo (com o cardápio da fase) → uma novidade por cartão → mapa → ano. O último cartão, o do ano, tem "Ver árvore" e "Começar". "Pular" leva ao último cartão;
+  - **ao tentar de novo,** o briefing abre no cartão do objetivo, que nesse caso ganha "Ver árvore" e "Começar". O jogador relê o que precisa buscar e começa com um toque; os outros cartões continuam a um "Próximo".
+- **Alternativas:**
+  - árvore (17c): (A) horizontal como está; (C) vertical, de cima para baixo; (D) vertical, de baixo para cima. Na 17b, o usuário recusou "só o caminho" (era a recomendada), "rolagem para o lado" e "câmaras e túneis", e manteve a árvore como está;
+  - briefing (17c): (A) novidades, mapa, ano e objetivo; (C) novidades juntas num cartão; (D) mapa no alto de todos os cartões (era a recomendada). Na 17b, o usuário recusou o resumo no fim (era a recomendada): muita informação ao mesmo tempo;
+  - nova tentativa: abrir no último cartão, o do ano. Com o objetivo em primeiro, o jogador voltaria à fase sem rever o objetivo.
+- **Motivo:** escolha do usuário. A árvore mantém a leitura de receita, da esquerda para a direita, e usa a altura do retrato para nós maiores. O objetivo primeiro faz o jogador ler o resto pensando no que precisa buscar, e cada cartão mostra uma coisa só.
+
 ---
 
 ## Questões em aberto

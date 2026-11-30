@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pherotrio · Modelos da rodada 16b</title>
+<title>Pherotrio · Modelos da rodada 17c</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -45,186 +45,731 @@
   #resumo { margin-top: 26px; background: var(--painel); border: 1px solid #2E2620; border-radius: 14px; padding: 14px; }
   #resumo p { margin: 4px 0; }
   @media (max-width: 420px) { main { padding: 0 8px 80px; } .card { padding: 10px 8px; } }
-  #sel .in { flex-wrap: wrap; row-gap: 6px; } /* rodada 16: quatro grupos em duas linhas */
+  #sel .in { flex-wrap: wrap; row-gap: 6px; }
+  .demo > div { flex: 0 1 300px; }
 </style>
 <script src="arte.js?v=129"></script>
 </head>
 <body>
 <header>
-  <h1>Rodada 16b · O sinal da fome (D129)</h1>
-  <p>Decidida (D129): anel que esvazia, barra sobre o inverno e grupo com balão; o alerta mostra a vida da rainha, que pode morrer de fome (D128). As outras opções ficam para comparar. Pela D127, as formigas não morrem de fome: quando o fungo acaba, as formigas param em ordem e esperam junto do depósito, e a rainha só põe ovos com o saldo positivo. O medo é o jogador não ver a fome chegando, então são três perguntas: a previsão na ilha do fungo, o estoque para o inverno e as formigas paradas no mapa. O alerta abaixo das ilhas, quando a fome começa, vem da rodada 16. Cada modelo é a sua escolha atual com só aquela parte trocada. <a href="index.html">Voltar ao catálogo</a>.</p>
+  <h1>Rodada 17c · Árvore e cartões do briefing (decidida)</h1>
+  <p>Decidida na D131: a árvore na horizontal e mais alta (B), e o briefing com um tema por cartão, começando pelo objetivo (B). Ao tentar de novo, o briefing abre no objetivo, com "Começar". Com a D130, as telas fora da partida estão todas decididas. A barra de cima já vem marcada com a escolha; as outras opções continuam aqui para comparar. <a href="index.html">Voltar ao catálogo</a>.</p>
 </header>
 <div id="sel"><div class="in" id="selIn"></div></div>
 <main id="main"></main>
 <script>
-const A = window.Arte, C = A.C, TAU = Math.PI * 2;
-const DPR = Math.min(window.devicePixelRatio || 1, 3);
+const A = window.Arte, C = A.C, TAU = Math.PI * 2, PI = Math.PI;
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
 const FONTE = "'Atkinson Hyperlegible', system-ui, sans-serif";
-const AMBAR = '#F5B841', INV = '#8FB3C2';
-const REC = { previsao: 'B', inverno: 'B', paradas: 'B' };
-const SEL = { previsao: 'C', inverno: 'B', paradas: 'B' }; // escolha do usuário (D129)
+const AMBAR = '#F5B841', INV = '#8FB3C2', ESC = '#1B1510';
+const WT = 360, HT = 740;
+const REC = { arvore: 'B', passos: 'D' };
+const SEL = { arvore: 'B', passos: 'B' }; // escolha do usuário (D131)
 const OP = {
-  previsao: {
-    A: { nome: 'A · Só o saldo (hoje)', desc: 'O saldo por minuto fica vermelho quando é negativo.', p: 'O mais limpo', c: 'O jogador tem que fazer a conta de quando o fungo acaba' },
-    B: { nome: 'B · "Acaba em"', desc: 'Embaixo do saldo, quanto tempo falta para o fungo acabar: âmbar e, com menos de 30 s, vermelho.', p: 'Diz o que importa, com tempo para agir', c: 'Mais uma linha de texto na ilha' },
-    C: { nome: 'C · Anel que esvazia', desc: 'Um anel em volta do ícone do fungo esvazia até acabar, com o tempo ao lado.', p: 'Dá para ler de relance, sem ler o número', c: 'O anel pequeno é difícil de comparar; ocupa mais' },
+  arvore: {
+    A: { nome: 'A · Horizontal, como está', desc: 'A árvore escolhida, sem mudança: natural, N1, N2 e N3 em colunas, da esquerda para a direita.', p: 'Lê como receita, da origem ao produto', c: 'Usa só a metade de cima da tela; os nós ficam pequenos' },
+    B: { nome: 'B · Horizontal, mais alta', desc: 'As mesmas colunas, esticadas até quase o fim da tela, com nós e nomes maiores. O painel do item tocado fica mais baixo e mais curto.', p: 'Mantém a leitura da esquerda para a direita e ganha espaço entre as linhas', c: 'O painel embaixo fica mais apertado' },
+    C: { nome: 'C · Vertical, de cima para baixo', desc: 'Cada nível é uma linha: os naturais em cima e o N3 embaixo, como se descesse para dentro do ninho.', p: 'As ligações ficam longas e se cruzam menos', c: 'Cinco itens lado a lado deixam pouco espaço entre os nós' },
+    D: { nome: 'D · Vertical, de baixo para cima', desc: 'Cada nível é uma linha, mas a árvore cresce para cima: os naturais embaixo e o N3 no alto.', p: 'Lê como uma planta crescendo: o mais raro fica no topo', c: 'Começa a ler de baixo, o que é menos comum' },
   },
-  inverno: {
-    A: { nome: 'A · Texto na ilha', desc: 'No outono, a ilha do tempo ganha uma linha: "Estoque para o inverno: 45 de 60".', p: 'Exato', c: 'A ilha fica mais alta, e texto passa batido' },
-    B: { nome: 'B · Barra sobre o inverno', desc: 'No outono, sobre o trecho do inverno na linha das estações, uma barra mostra até onde o estoque dura. O que falta fica tracejado em vermelho.', p: 'Mostra no próprio ano até onde o fungo vai', c: 'É preciso aprender o que a barra quer dizer' },
-    C: { nome: 'C · Nada no outono', desc: 'Só a previsão da ilha do fungo, quando o saldo ficar negativo.', p: 'A barra de cima continua limpa', c: 'No inverno, o aviso chega tarde: já não há folha' },
-  },
-  paradas: {
-    A: { nome: 'A · Fila na porta', desc: 'As formigas paradas fazem fila no túnel, do lado de fora do depósito.', p: 'Usa a fila, que o jogador já conhece', c: 'Parece um túnel engarrafado, não fome' },
-    B: { nome: 'B · Grupo com balão', desc: 'Elas esperam dentro do depósito, e um balão com o fungo vazio fica sobre o grupo (24 dp).', p: 'O balão diz o porquê, e é visível de longe', c: 'Mais um ícone no mapa' },
-    C: { nome: 'C · Grupo apagado', desc: 'Elas esperam dentro do depósito, sem cor e quase paradas.', p: 'Sem ícone; a cena conta sozinha', c: 'De longe, some no meio do resto' },
+  passos: {
+    A: { nome: 'A · Como está', desc: 'Um cartão por novidade e depois o mapa, o ano e o objetivo, cada um no seu cartão.', p: 'Cada tema tem espaço para respirar', c: 'Seis cartões nesta fase' },
+    B: { nome: 'B · Objetivo primeiro', desc: 'O objetivo abre o briefing, para o jogador saber o que buscar. Depois vêm as novidades, o mapa e, por último, o ano, com "Começar".', p: 'Tudo o que vem depois é lido pensando no objetivo', c: 'Continua com seis cartões' },
+    C: { nome: 'C · Novidades juntas', desc: 'As novidades da fase ficam num cartão só, uma embaixo da outra. Depois vêm o mapa, o ano e o objetivo.', p: 'Quatro cartões em qualquer fase', c: 'Cada novidade tem menos espaço, e a espécie de inspiração sai' },
+    D: { nome: 'D · Mapa em todos', desc: 'O mapa fica no alto de todos os cartões e marca o lugar de cada tema: onde as presas aparecem, onde nasce o soldado, por onde vêm as ondas. O cartão do mapa deixa de existir.', p: 'Liga cada tema a um lugar, e some um cartão (cinco nesta fase)', c: 'Cada cartão tem duas coisas: o mapa e o tema' },
   },
 };
-const ROT = { previsao: 'Previsão', inverno: 'Inverno', paradas: 'Paradas' };
+const ROT = { arvore: 'Árvore', passos: 'Briefing' };
+
+// ---------- utilidades de desenho ----------
 function el(tag, cls, html, parent) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
-function ilha(ctx, x, y, w, h) { ctx.fillStyle = 'rgba(33,27,23,0.84)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1; ctx.stroke(); }
 function txt(ctx, s, x, y, tam, cor, peso, al) { ctx.font = (peso || 400) + ' ' + tam + 'px ' + FONTE; ctx.fillStyle = cor; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); return ctx.measureText(s).width; }
-const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-
-// ---------- ilha do tempo ----------
-const ESTACOES = [['Outono', '#D9894A'], ['Inverno', INV], ['Primavera', '#9BD37E'], ['Verão', '#F5B841']];
-function ilhaTempo(ctx, W, T, o) {
-  const alto = o.inverno === 'A' && o.outono, h = alto ? 58 : 44, est = o.outono ? 0 : 2;
-  ilha(ctx, 8, 8, W - 16, h);
-  txt(ctx, ESTACOES[est][0], 18, 22, 13, ESTACOES[est][1], 700); txt(ctx, '★ ' + (o.outono ? '9:40' : '5:24'), 18, 40, 11, C.txt2);
-  const x0 = 96, x1 = W - 34, yl = 37, seg = i => [x0 + (x1 - x0) * i / 4, x0 + (x1 - x0) * (i + 1) / 4 - 2], cur = x0 + (x1 - x0) * (o.outono ? 0.16 : 0.56);
-  ESTACOES.forEach(([, c], i) => { const [a, b] = seg(i); ctx.fillStyle = A.mix(c, '#000000', 0.55); ctx.fillRect(a, yl - 2, b - a, 4); const bb = Math.min(cur, b); if (bb > a) { ctx.fillStyle = c; ctx.fillRect(a, yl - 2, bb - a, 4); } });
-  ctx.fillStyle = C.txt; ctx.fillRect(cur - 1, yl - 7, 2, 14);
-  [0.4, 0.68, 0.88].forEach(t => { const x = x0 + (x1 - x0) * t; ctx.fillStyle = C.painel; ctx.beginPath(); ctx.arc(x, 21, 8, 0, TAU); ctx.fill(); ctx.strokeStyle = C.borda; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = C.txt2; ctx.beginPath(); ctx.ellipse(x, 21, 4, 2.6, 0, 0, TAU); ctx.fill(); });
-  txt(ctx, '★', x1 + 12, yl, 13, '#F5B841', 700, 'center');
-  if (o.outono && o.inverno === 'B') {
-    // barra do estoque sobre o trecho do inverno
-    const [a, b] = seg(1), k = Math.min(1, o.estoque / 60), xm = a + (b - a) * k, y = yl + 7; // logo abaixo da linha, longe das ondas
-    ctx.fillStyle = INV; ctx.beginPath(); ctx.roundRect(a, y - 2, xm - a, 4, 2); ctx.fill();
-    if (k < 1) { ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = C.perigo; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xm + 3, y); ctx.lineTo(b, y); ctx.stroke(); ctx.restore(); }
-    else { ctx.strokeStyle = C.veg; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(b + 2, y); ctx.lineTo(b + 5, y + 3); ctx.lineTo(b + 10, y - 4); ctx.stroke(); }
-  }
-  if (alto) { const ok = o.estoque >= 60; txt(ctx, 'Estoque para o inverno: ' + o.estoque + ' de 60', 18, 54, 11, ok ? C.veg : AMBAR, 700); }
-  return 8 + h;
+function linhas(ctx, s, x, y, maxW, tam, cor, peso, lh, al) {
+  ctx.font = (peso || 400) + ' ' + tam + 'px ' + FONTE; const ws = s.split(' '); let l = '', yy = y;
+  for (const w of ws) { const t = l ? l + ' ' + w : w; if (ctx.measureText(t).width > maxW && l) { txt(ctx, l, x, yy, tam, cor, peso, al); l = w; yy += lh; } else l = t; }
+  if (l) txt(ctx, l, x, yy, tam, cor, peso, al); return yy + lh;
 }
-
-// ---------- ilha da colônia, com a previsão ----------
-function ilhaColonia(ctx, W, y, T, o) {
-  const fungo = o.fungo, saldo = '−8', resta = fungo / 8 * 60, urg = resta < 30, fome = fungo <= 0;
-  const corT = fome || urg ? C.perigo : AMBAR, tempo = fome ? 'sem fungo' : 'acaba em ' + mmss(resta);
-  ctx.font = '700 11px ' + FONTE; const wT = ctx.measureText(tempo).width;
-  const wEsq = o.previsao === 'B' ? Math.max(48, wT) : o.previsao === 'C' ? 76 : 48, w = 58 + wEsq + 92;
-  ilha(ctx, 8, y, w, 40); const cy = y + 20;
-  if (o.previsao === 'C') {
-    const r = 13, k = fome ? 0 : Math.min(1, resta / 180);
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(26, cy, r, 0, TAU); ctx.stroke();
-    if (k > 0) { ctx.strokeStyle = corT; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(26, cy, r, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke(); }
-  }
-  A.item(ctx, 'fungo', 26, cy, o.previsao === 'C' ? 14 : 18, { gray: fome });
-  txt(ctx, String(fungo), 44, cy, 16, C.txt, 700);
-  const xs = 44 + (fungo >= 10 ? 22 : 13);
-  if (o.previsao === 'A') txt(ctx, saldo + '/min', xs, cy, 11, C.perigo, 700);
-  if (o.previsao === 'B') { txt(ctx, saldo + '/min', xs, cy - 8, 11, C.perigo, 700); txt(ctx, tempo, xs, cy + 8, 11, corT, 700); }
-  if (o.previsao === 'C') { txt(ctx, saldo + '/min', xs, cy - 8, 11, C.perigo, 700); txt(ctx, fome ? 'sem fungo' : mmss(resta), xs, cy + 8, 11, corT, 700); }
-  const xa = 8 + w - 92; A.icone(ctx, 'aladas', xa + 12, cy, 15, C.txt2); txt(ctx, '0/6', xa + 23, cy, 12, C.txt2); A.icone(ctx, 'populacao', xa + 58, cy, 15, C.txt2); txt(ctx, '30', xa + 69, cy, 12, C.txt2);
-  ilha(ctx, W - 98, y, 42, 40); A.icone(ctx, 'pausa', W - 77, cy, 16, C.txt);
-  ilha(ctx, W - 50, y, 42, 40); txt(ctx, '1×', W - 29, cy, 14, C.txt, 700, 'center');
-  return y + 40;
+function rr(ctx, x, y, w, h, r, fill, stroke, lw) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } }
+function painel(ctx, x, y, w, h, r) { rr(ctx, x, y, w, h, r == null ? 14 : r, C.painel, 'rgba(255,255,255,0.06)'); }
+function botao(ctx, x, y, w, h, s, tipo, sub) {
+  if (tipo === 'prim') rr(ctx, x, y, w, h, 12, C.txt); else if (tipo === 'sec') rr(ctx, x, y, w, h, 12, '#2E2620', 'rgba(255,255,255,0.06)');
+  const cor = tipo === 'prim' ? ESC : tipo === 'sec' ? C.txt : C.txt2;
+  if (sub) { txt(ctx, s, x + w / 2, y + h / 2 - 9, 16, cor, 700, 'center'); txt(ctx, sub, x + w / 2, y + h / 2 + 11, 12, tipo === 'prim' ? '#5A4B3F' : C.txt2, 400, 'center'); }
+  else txt(ctx, s, x + w / 2, y + h / 2, tipo === 'fant' ? 14 : 16, cor, 700, 'center');
 }
-function alertaFome(ctx, y, T, n, vida) {
-  const s = n + ' paradas'; ctx.font = '400 12px ' + FONTE; const x = 8, h = 34, ws = ctx.measureText(s).width, w = 88 + ws + 14 + 70;
-  ctx.fillStyle = 'rgba(58,18,22,0.94)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 17); ctx.fill();
-  ctx.strokeStyle = A.mix('#6A2A2E', C.perigo, 0.35 + 0.65 * A.pulse(T, 1, 1)); ctx.lineWidth = 2; ctx.stroke();
-  A.item(ctx, 'fungo', x + 20, y + h / 2, 16, { gray: true });
-  txt(ctx, 'Fome', x + 36, y + h / 2, 14, C.perigo, 700); txt(ctx, s, x + 76, y + h / 2, 12, C.txt);
-  // vida da rainha, que cai enquanto falta fungo (D128)
-  const xr = x + 76 + ws + 14; A.icone(ctx, 'rainha', xr + 8, y + h / 2, 15, C.txt);
-  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.roundRect(xr + 20, y + h / 2 - 3, 40, 6, 3); ctx.fill();
-  ctx.fillStyle = C.perigo; ctx.beginPath(); ctx.roundRect(xr + 20, y + h / 2 - 3, 40 * (vida == null ? 0.7 : vida), 6, 3); ctx.fill();
+function estrela(ctx, x, y, r, cheia, k) {
+  k = k == null ? 1 : k; ctx.beginPath(); A.star(ctx, x, y, 5, r * k, r * k * 0.45, -PI / 2);
+  if (cheia) { ctx.fillStyle = AMBAR; ctx.fill(); } else { ctx.strokeStyle = 'rgba(239,231,220,0.3)'; ctx.lineWidth = Math.max(1.2, r * 0.12); ctx.lineJoin = 'round'; ctx.stroke(); }
 }
-function fundo(ctx, W, H) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8E765C'); g.addColorStop(1, '#7C654E'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+function estrelas(ctx, x, y, n, r, gap) { for (let i = 0; i < 3; i++) estrela(ctx, x + i * (gap || r * 2.4), y, r, i < n); }
+function chevron(ctx, x, y, dir, cor) { ctx.strokeStyle = cor || C.txt; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); const d = dir === 'dir' ? -1 : 1; ctx.moveTo(x + 4 * d, y - 8); ctx.lineTo(x - 4 * d, y); ctx.lineTo(x + 4 * d, y + 8); ctx.stroke(); }
+function cadeado(ctx, x, y, s, cor) { ctx.fillStyle = cor || C.txt2; ctx.strokeStyle = cor || C.txt2; ctx.lineWidth = s * 0.14; ctx.beginPath(); ctx.arc(x, y - s * 0.12, s * 0.24, PI, 0); ctx.stroke(); ctx.beginPath(); ctx.roundRect(x - s * 0.36, y - s * 0.12, s * 0.72, s * 0.52, s * 0.1); ctx.fill(); }
+function check(ctx, x, y, s, cor) { ctx.strokeStyle = cor; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - s * 0.4, y); ctx.lineTo(x - s * 0.1, y + s * 0.3); ctx.lineTo(x + s * 0.45, y - s * 0.35); ctx.stroke(); }
+function topo(ctx, titulo, sub, dir) {
+  ctx.fillStyle = 'rgba(21,17,14,0.94)'; ctx.fillRect(0, 0, WT, 60); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, 60, WT, 1);
+  chevron(ctx, 22, 30); txt(ctx, titulo, 44, sub ? 22 : 30, 18, C.txt, 700); if (sub) txt(ctx, sub, 44, 42, 12, C.txt2);
+  if (dir) dir(ctx);
+}
+const suave = t => t * t * (3 - 2 * t), clamp = t => Math.max(0, Math.min(1, t));
+const volta = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 
-// ---------- depósito com as formigas paradas ----------
+// mundo: desenha em células; (wx, wy) vai para a tela em ((wx - ox)·z, (wy - oy)·z)
+function mundo(ctx, z, ox, oy, clip, fn) {
+  ctx.save(); if (clip) { ctx.beginPath(); ctx.roundRect(clip[0], clip[1], clip[2], clip[3], clip[4] || 0); ctx.clip(); }
+  const m = ctx.getTransform(); ctx.setTransform(m.a * z, 0, 0, m.d * z, m.e - ox * z * m.a, m.f - oy * z * m.d); const tags = []; /* respeita o translate de quem chama */ fn(tags); if (tags.length) A.tagsDraw(ctx, tags, z); ctx.restore();
+}
+function formigaEm(ctx, casta, sx, sy, z, ang, o) { mundo(ctx, z, -sx / z, -sy / z, null, () => A.ant(ctx, casta, 0, 0, ang || 0, z, o || {})); }
+// imagem pronta (o fundo parado não precisa ser redesenhado a cada quadro)
+const CACHE = new Map();
+function imagem(chave, w, h, fn) {
+  if (CACHE.has(chave)) return CACHE.get(chave);
+  const cv = document.createElement('canvas'); cv.width = w * DPR; cv.height = h * DPR; const c = cv.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); fn(c); CACHE.set(chave, cv); return cv;
+}
+function poe(ctx, img, x, y, w, h, filtro) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (filtro) ctx.filter = filtro; ctx.drawImage(img, x * DPR, y * DPR, w * DPR, h * DPR); ctx.restore(); }
+
+// ---------- o ninho de vitrine ----------
 const ES = id => A.ESTRUTURAS.find(e => e.id === id);
-let depVazio = false;
-{ const h0 = A.conteudoHook; A.conteudoHook = (ctx, sp, g, st, z, T, tags) => {
-  if (!(depVazio && sp.id === 'deposito')) return h0 ? h0(ctx, sp, g, st, z, T, tags) : false;
-  let x = g.x0 + 0.12; [['fungo', 0], ['nectar', 1], ['proteina', 1]].forEach(([k, n]) => { const p = A.pile(ctx, k, n, x, 1, g.floor, 2, z, tags); x = p.x + p.w + 0.1; });
-  return true;
-}; }
-const PARADAS = 7;
-function cenaDep(ctx, z, T, tags, cfg, extra) {
-  A.solo(ctx, -12, -8, 40, 30, z, 5, 40);
-  const N = { x: 1.4, y: 2.95 };
-  A.tunel(ctx, A.curve({ x: -10, y: 3.2 }, N, 0.05), 2, 'livre', z, { T, formigas: 0.25, dir: 'duplo', tags });
-  A.tunel(ctx, A.curve(N, { x: 2.2, y: 12 }, 0.1), 1, 'livre', z, { T, formigas: 0.25, dir: 'duplo', tags });
-  depVazio = true;
-  const sp = Object.assign({}, ES('deposito'), { porta: 'L' });
-  let r;
-  try { r = A.ligacao(ctx, sp, 2.9, 1.0, N, 2, z, { T, tags, seed: 4, est: 'produzindo', formigas: 0.4, dir: 'duplo', fila: cfg.paradas === 'A' ? PARADAS : 0 }); }
-  finally { depVazio = false; }
-  A.no(ctx, N.x, N.y, 2, z);
-  const g = r.g; extra.g = g;
-  if (cfg.paradas !== 'A') {
-    if (cfg.paradas === 'C') { ctx.save(); ctx.filter = 'grayscale(1) brightness(0.8)'; }
-    for (let i = 0; i < PARADAS; i++) { const x = g.x0 + 0.75 + i * (g.x1 - g.x0 - 1.05) / (PARADAS - 1), ang = (i % 3 === 1) ? 0 : Math.PI; A.ant(ctx, 'operaria', x, g.floor - 0.08 - (i % 2) * 0.05, ang + Math.sin(T * 0.7 + i) * 0.03, z, { nod: cfg.paradas === 'C' ? 0 : Math.sin(T * 1.3 + i * 2) * 0.25 }); }
-    if (cfg.paradas === 'C') ctx.restore();
-  }
+const SP = (id, porta) => Object.assign({}, ES(id), { porta });
+let vazio = false;
+{ const h0 = A.conteudoHook; A.conteudoHook = (ctx, sp, g, st, z, T, tags) => vazio ? true : (h0 ? h0(ctx, sp, g, st, z, T, tags) : false); }
+function ceu(ctx, x0, w, est) { ctx.fillStyle = A.mix(A.ESTACOES[est].ceu, '#000000', 0.15); ctx.fillRect(x0, -80, w, 76.2); }
+function ninho(ctx, z, T, tags, o = {}) {
+  const bx = o.bx || 0, x0 = -6, w = 50, est = o.est || 'primavera';
+  ceu(ctx, x0, w, est); A.solo(ctx, x0, -0.3, w, 40, z, 5);
+  A.superficie(ctx, est, x0, w, z, T, [{ tipo: 'folhaLarga', x: bx + 2.8, h: 1.7 }, { tipo: 'trevo', x: bx + 5.2, h: 0.7 }, { tipo: 'capim', x: bx + 11.6, h: 1.0 }, { tipo: 'dente', x: bx + 14.4, h: 1.3 }], [bx + 8.4]);
+  const B = { x: bx + 8.4, y: A.gnd(bx + 8.4) }, N1 = { x: bx + 8.8, y: 3.0 }, N2 = { x: bx + 8.2, y: 6.4 }, N3 = { x: bx + 7.6, y: 9.6 };
+  const f = { T, tags, formigas: o.formigas == null ? 0.35 : o.formigas, dir: 'duplo' };
+  const tun = (a, b, l, bend) => A.tunel(ctx, A.curve(a, b, bend || 0.08), l, 'livre', z, f);
+  tun(B, N1, 2); tun(N1, N2, 2, -0.1); tun(N2, N3, 2, 0.1);
+  A.ligacao(ctx, SP('jardim', 'R'), bx + 2.4, 2.2, N1, 2, z, { ...f, seed: 3, est: 'produzindo' });
+  A.ligacao(ctx, SP('deposito', 'L'), bx + 11, 5.6, N2, 2, z, { ...f, seed: 5, est: 'produzindo' });
+  A.ligacao(ctx, SP('real', 'R'), bx + 2.2, 8.4, N3, 2, z, { ...f, seed: 7, est: 'produzindo' });
+  A.ligacao(ctx, SP('bercario', 'L'), bx + 10.6, 9.0, N3, 1, z, { ...f, seed: 9, est: 'produzindo' });
+  [N1, N2, N3].forEach(n => A.no(ctx, n.x, n.y, 2, z));
 }
-function balao(ctx, x, y) {
-  ctx.fillStyle = C.painel; ctx.strokeStyle = C.perigo; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(x, y, 13, Math.PI / 2 + 0.45, Math.PI / 2 - 0.45 + TAU); ctx.lineTo(x, y + 19); ctx.closePath(); ctx.fill(); ctx.stroke();
-  A.item(ctx, 'fungo', x, y, 14, { gray: true });
-  ctx.strokeStyle = C.perigo; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 6, y + 6); ctx.lineTo(x + 6, y - 6); ctx.stroke();
+const NINHO_Z = 20, NINHO_OX = -0.5;
+function ninhoFundo(ctx, oy, T) { mundo(ctx, NINHO_Z, NINHO_OX, oy, null, tags => ninho(ctx, NINHO_Z, T, tags, { bx: 1 })); }
+
+// ---------- dados da campanha (04 §2) ----------
+const FASES = [
+  ['Primeira câmara', 'Comer e crescer', 3], ['Vizinhos', 'Defender a casa', 2], ['Doce da terra', 'Uma segunda cadeia', 3], ['Caçadas', 'Inimigo vira comida', 0], ['O primeiro voo', 'Reproduzir'],
+  ['Ninho novo', 'A terra como material'], ['Blindados', 'Atravessar e atrasar'], ['Segurar a porta', 'Bloquear'], ['Contra-ataque', 'Atacar'], ['Química e voo', 'Sacrifício em área'],
+  ['Dois vizinhos'], ['Ano seco'], ['Assalto duplo'], ['Pedra e túnel'], ['O grande voo'],
+];
+const ATUAL = 3; // F4
+const ARCOS = [['Arco 1 · Solo de floresta', 'rgba(0,0,0,0)'], ['Arco 2 · Barranco de argila', 'rgba(160,82,40,0.2)'], ['Arco 3 · Campo aberto', 'rgba(214,196,140,0.16)']];
+const totalEstrelas = FASES.reduce((s, f) => s + (f[2] || 0), 0);
+function estrelasTopo(ctx) { estrela(ctx, WT - 70, 30, 8, true); txt(ctx, totalEstrelas + '/45', WT - 58, 30, 14, C.txt, 700); }
+
+// ---------- 1. menu ----------
+function logo(ctx, y) {
+  txt(ctx, 'Pherotrio', WT / 2, y, 44, C.txt, 700, 'center');
+  txt(ctx, 'uma colônia debaixo da terra', WT / 2, y + 36, 13, C.txt2, 400, 'center');
+}
+function botoesMenu(ctx, y, cont) {
+  if (cont) { botao(ctx, 24, y, 312, 64, 'Continuar', 'prim', 'Fase 4 · Caçadas · verão, 7:40'); botao(ctx, 24, y + 76, 150, 48, 'Campanha', 'sec'); botao(ctx, 186, y + 76, 150, 48, 'Sandbox', 'sec'); }
+  else { botao(ctx, 24, y, 312, 64, 'Campanha', 'prim', 'Continuar a fase 4 · Caçadas'); botao(ctx, 24, y + 76, 312, 48, 'Sandbox', 'sec'); }
+  botao(ctx, 24, y + 134, 150, 44, 'Configurações', 'fant'); botao(ctx, 186, y + 134, 150, 44, 'Créditos', 'fant');
+}
+const MENU = {
+  A(ctx, v, T) {
+    ninhoFundo(ctx, -12.5, T);
+    const g = ctx.createLinearGradient(0, 430, 0, 540); g.addColorStop(0, 'rgba(21,17,14,0)'); g.addColorStop(1, 'rgba(21,17,14,0.97)'); ctx.fillStyle = g; ctx.fillRect(0, 430, WT, HT - 430);
+    logo(ctx, 118); botoesMenu(ctx, 530);
+  },
+  B(ctx, v, T) {
+    logo(ctx, 250);
+    ctx.fillStyle = '#30261F'; ctx.fillRect(0, 356, WT, 3);
+    const u = (T * 0.05) % 1.3 - 0.15; formigaEm(ctx, 'cortadeira', u * WT, 345, 84, 0, { carry: 'folha' });
+    botoesMenu(ctx, 530);
+  },
+  C(ctx, v, T) {
+    const img = imagem('ninhoParado', WT, HT, c => ninhoFundo(c, -9.5, 3.2));
+    poe(ctx, img, 0, 0, WT, HT, 'blur(3px) brightness(0.45)');
+    logo(ctx, 110); botoesMenu(ctx, 500, true);
+  },
+};
+
+// ---------- 2. campanha ----------
+const CAMP = { z: 24, oy: -4.6, ox: 0 };
+function yFase(i) { return 1.6 + i * 3.7 + (i >= 5 ? 2.4 : 0) + (i >= 10 ? 2.4 : 0); }
+const CAMPANHA = {
+  A(ctx, v, T) {
+    const { z, ox, oy } = CAMP, rot = [];
+    mundo(ctx, z, ox, oy, null, tags => {
+      ceu(ctx, -2, 20, 'primavera'); A.solo(ctx, -2, -0.3, 20, 70, z, 11);
+      [1, 2].forEach(a => { const y0 = yFase(a * 5) - 1.6; ctx.fillStyle = ARCOS[a][1]; ctx.fillRect(-2, y0, 20, 30); ctx.fillStyle = 'rgba(48,38,31,0.35)'; ctx.fillRect(-2, y0, 20, 0.08); });
+      A.superficie(ctx, 'primavera', -2, 20, z, T, [{ tipo: 'samambaia', x: 2.2, h: 1.6 }, { tipo: 'capim', x: 4.4, h: 0.9 }, { tipo: 'folhaLarga', x: 11.8, h: 1.5 }, { tipo: 'trevo', x: 13.6, h: 0.7 }], [7.5]);
+      const nos = FASES.map((f, i) => ({ x: 7.5 + (i % 2 ? 0.35 : -0.35), y: yFase(i) + 1.63 }));
+      let ant = { x: 7.5, y: A.gnd(7.5) };
+      nos.forEach((n, i) => {
+        if (i <= ATUAL) A.tunel(ctx, A.curve(ant, n, i % 2 ? 0.08 : -0.08), 2, 'livre', z, { T, formigas: i === ATUAL ? 0.3 : 0, dir: 'duplo', tags });
+        else { ctx.save(); ctx.setLineDash([0.22, 0.2]); ctx.strokeStyle = 'rgba(48,38,31,0.75)'; ctx.lineWidth = 0.1; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ant.x, ant.y); ctx.lineTo(n.x, n.y); ctx.stroke(); ctx.restore(); }
+        ant = n;
+      });
+      FASES.forEach((f, i) => {
+        const esq = i % 2 === 0, gx = esq ? 1.6 : 10.4, gy = yFase(i), sp = SP('real', esq ? 'R' : 'L');
+        let g;
+        if (i <= ATUAL) { vazio = true; try { g = A.ligacao(ctx, sp, gx, gy, nos[i], 2, z, { T, tags, seed: 3 + i, est: 'produzindo' }).g; } finally { vazio = false; } }
+        else { g = A.estrutura(ctx, sp, gx, gy, 'planejada', z, { T }); ctx.save(); ctx.setLineDash([0.22, 0.2]); ctx.strokeStyle = 'rgba(48,38,31,0.75)'; ctx.lineWidth = 0.1; ctx.beginPath(); ctx.moveTo(nos[i].x, nos[i].y); ctx.lineTo(esq ? g.x1 : g.x0, nos[i].y); ctx.stroke(); ctx.restore(); }
+        if (i === ATUAL) {
+          ctx.save(); A.domePath(ctx, g); ctx.strokeStyle = AMBAR; ctx.globalAlpha = 0.35 + 0.5 * A.pulse(T, 0.5, 1); ctx.lineWidth = 3 / z; ctx.stroke(); ctx.restore();
+          for (let k = 0; k < 3; k++) { const s = Math.sin(T * 0.45 + k * 2.1), x = g.cx + s * (g.x1 - g.x0 - 0.9) / 2; A.ant(ctx, 'operaria', x, g.floor - 0.08, Math.cos(T * 0.45 + k * 2.1) > 0 ? 0 : PI, z, {}); }
+        }
+        rot.push({ i, g, esq });
+      });
+    });
+    const S = (x, y) => [(x - ox) * z, (y - oy) * z];
+    rot.forEach(({ i, g, esq }) => {
+      const [cx, cy] = S(g.cx, (g.yt + g.yb) / 2 + 0.15), f = FASES[i], feita = i < ATUAL, atual = i === ATUAL;
+      txt(ctx, String(i + 1), cx, cy, 20, atual ? AMBAR : feita ? C.txt : C.txt2, 700, 'center');
+      if (i % 5 === 4) A.icone(ctx, 'aladas', cx + (i + 1 >= 10 ? 22 : 16), cy - 1, 14, i <= ATUAL ? C.txt : C.txt2);
+      const lx = esq ? 196 : 164, al = esq ? 'left' : 'right';
+      if (i <= ATUAL) {
+        txt(ctx, f[0], lx, cy - 12, 14, C.txt, 700, al);
+        if (atual) { ctx.font = '700 13px ' + FONTE; const w = ctx.measureText('Jogar').width + 28; rr(ctx, esq ? lx : lx - w, cy + 2, w, 28, 14, AMBAR); txt(ctx, 'Jogar', esq ? lx + w / 2 : lx - w / 2, cy + 16, 13, ESC, 700, 'center'); }
+        else { const x0 = esq ? lx + 7 : lx - 7 - 2 * 17; estrelas(ctx, x0, cy + 10, f[2], 7, 17); }
+      }
+    });
+    [1, 2].forEach(a => { const [, y] = S(0, yFase(a * 5) - 1.2); if (y > 60 && y < HT - 20) { ctx.font = '700 12px ' + FONTE; const w = ctx.measureText(ARCOS[a][0]).width + 24; rr(ctx, WT / 2 - w / 2, y - 12, w, 24, 12, 'rgba(21,17,14,0.88)'); txt(ctx, ARCOS[a][0], WT / 2, y, 12, C.txt2, 700, 'center'); } });
+    { ctx.font = '700 12px ' + FONTE; const w = ctx.measureText(ARCOS[0][0]).width + 24, y = 84; rr(ctx, WT / 2 - w / 2, y - 12, w, 24, 12, 'rgba(21,17,14,0.7)'); txt(ctx, ARCOS[0][0], WT / 2, y, 12, C.txt2, 700, 'center'); }
+    topo(ctx, 'Campanha', null, estrelasTopo);
+  },
+  B(ctx, v, T) {
+    let y = 76;
+    const arco = (a, n) => { txt(ctx, ARCOS[a][0], 16, y + 12, 14, C.txt, 700); if (n != null) { estrela(ctx, WT - 62, y + 12, 6, true); txt(ctx, n + '/15', WT - 52, y + 12, 13, C.txt2, 700); } y += 32; };
+    const cartao = i => {
+      const f = FASES[i], feita = i < ATUAL, atual = i === ATUAL, bloq = i > ATUAL;
+      ctx.save(); if (bloq) ctx.globalAlpha = 0.55;
+      painel(ctx, 12, y, WT - 24, 72, 14); if (atual) rr(ctx, 12, y, WT - 24, 72, 14, null, AMBAR, 2);
+      // miniatura: uma cúpula de câmara
+      rr(ctx, 22, y + 10, 52, 52, 10, '#8E765C');
+      ctx.fillStyle = bloq ? 'rgba(48,38,31,0.5)' : '#30261F'; ctx.beginPath(); ctx.moveTo(28, y + 54); ctx.lineTo(28, y + 38); ctx.quadraticCurveTo(48, y + 14, 68, y + 38); ctx.lineTo(68, y + 54); ctx.closePath(); ctx.fill();
+      txt(ctx, String(i + 1), 48, y + 44, 15, atual ? AMBAR : C.txt, 700, 'center');
+      if (bloq) { txt(ctx, 'Fase ' + (i + 1), 88, y + 36, 15, C.txt2, 700); cadeado(ctx, WT - 40, y + 36, 18); }
+      else {
+        txt(ctx, f[0], 88, y + 26, 15, C.txt, 700); txt(ctx, f[1], 88, y + 46, 12, C.txt2);
+        if (atual) { rr(ctx, WT - 92, y + 22, 66, 28, 14, AMBAR); txt(ctx, 'Jogar', WT - 59, y + 36, 13, ESC, 700, 'center'); }
+        else estrelas(ctx, WT - 78, y + 36, f[2], 8, 20);
+        if (i % 5 === 4) A.icone(ctx, 'aladas', WT - 112, y + 36, 15, C.txt2);
+      }
+      ctx.restore(); y += 80;
+    };
+    arco(0, totalEstrelas); for (let i = 0; i < 5; i++) cartao(i);
+    y += 8; arco(1, 0); for (let i = 5; i < 8; i++) cartao(i);
+    topo(ctx, 'Campanha', null, estrelasTopo);
+  },
+  C(ctx, v, T) {
+    const g = ctx.createLinearGradient(0, 0, 0, HT); g.addColorStop(0, '#22261B'); g.addColorStop(1, '#1B1E16'); ctx.fillStyle = g; ctx.fillRect(0, 0, WT, HT);
+    const r = A.rng(21);
+    for (let i = 0; i < 46; i++) { const x = r() * WT, y = 60 + r() * HT, s = 10 + r() * 16, a = r() * TAU; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = A.mix('#7FD16B', '#1B1E16', 0.72 + r() * 0.12); ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.38, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+    for (let i = 0; i < 18; i++) { const x = r() * WT, y = 60 + r() * HT; ctx.fillStyle = 'rgba(191,168,138,0.16)'; ctx.beginPath(); ctx.ellipse(x, y, 4 + r() * 7, 3 + r() * 4, r() * 3, 0, TAU); ctx.fill(); }
+    const P = i => ({ x: WT / 2 + Math.sin(i * 1.15 + 0.4) * 104, y: 676 - i * 98 - (i >= 5 ? 26 : 0) });
+    const pts = []; for (let i = 0; i < 7; i++) pts.push(P(i));
+    ctx.lineCap = 'round';
+    for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], m = { x: (a.x + b.x) / 2 + (i % 2 ? 36 : -36), y: (a.y + b.y) / 2 }; ctx.setLineDash([2, 9]); ctx.strokeStyle = i < ATUAL ? C.txt2 : '#5A4B3F'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(m.x, m.y, b.x, b.y); ctx.stroke(); }
+    ctx.setLineDash([]);
+    { const y = (pts[4].y + pts[5].y) / 2; ctx.font = '700 12px ' + FONTE; const w = ctx.measureText(ARCOS[1][0]).width + 24; rr(ctx, WT / 2 - w / 2, y - 12, w, 24, 12, 'rgba(21,17,14,0.88)'); txt(ctx, ARCOS[1][0], WT / 2, y, 12, C.txt2, 700, 'center'); }
+    pts.forEach((p, i) => {
+      const f = FASES[i], feita = i < ATUAL, atual = i === ATUAL, R = atual ? 30 : 25;
+      if (atual) { ctx.strokeStyle = AMBAR; ctx.globalAlpha = 0.25 + 0.4 * A.pulse(T, 0.5, 1); ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, R + 6, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+      ctx.fillStyle = i > ATUAL ? '#2A231D' : C.painel; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.fill();
+      ctx.strokeStyle = atual ? AMBAR : feita ? C.txt2 : '#3A3028'; ctx.lineWidth = 2; ctx.stroke();
+      txt(ctx, String(i + 1), p.x, p.y, atual ? 22 : 18, atual ? AMBAR : feita ? C.txt : '#7A6B5E', 700, 'center');
+      if (feita) { [-1, 0, 1].forEach((k, j) => estrela(ctx, p.x + k * 17, p.y + R + 10 - (k ? 0 : 4), 7, j < f[2])); }
+      if (i <= ATUAL) { const dx = p.x < WT / 2 ? 1 : -1; txt(ctx, f[0], p.x + dx * (R + 12), p.y - (atual ? 8 : 0), 14, C.txt, 700, dx > 0 ? 'left' : 'right'); if (atual) txt(ctx, 'Tocar para jogar', p.x + dx * (R + 12), p.y + 12, 12, AMBAR, 700, dx > 0 ? 'left' : 'right'); }
+      if (i % 5 === 4) A.icone(ctx, 'aladas', p.x + R - 4, p.y - R + 4, 15, C.txt2);
+    });
+    topo(ctx, 'Campanha', null, estrelasTopo);
+  },
+};
+
+// ---------- 3. briefing ----------
+const ESTACOES = [['Outono', '#D9894A'], ['Inverno', INV], ['Primavera', '#9BD37E'], ['Verão', '#F5B841']];
+function mapaMini(ctx, x, y, w, h, T, o = {}) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, o.r == null ? 12 : o.r); ctx.clip();
+  const gy = y + h * 0.2, U = u => x + u * w, V = v => gy + v * (y + h - gy), k = w / 328;
+  ctx.fillStyle = '#1C2530'; ctx.fillRect(x, y, w, gy - y);
+  const g = ctx.createLinearGradient(0, gy, 0, y + h); g.addColorStop(0, '#8E765C'); g.addColorStop(1, '#695441'); ctx.fillStyle = g; ctx.fillRect(x, gy, w, y + h - gy);
+  const planta = (u, cor, s) => { s = (s || 1) * k; ctx.fillStyle = cor; ctx.beginPath(); ctx.moveTo(U(u) - 7 * s, gy + 1); ctx.quadraticCurveTo(U(u) - 3 * s, gy - 18 * s, U(u) + 2 * s, gy - 24 * s); ctx.quadraticCurveTo(U(u) + 4 * s, gy - 11 * s, U(u) + 7 * s, gy + 1); ctx.fill(); };
+  planta(0.47, '#6FAE5C', 1.1); planta(0.15, C.veg, 1.2); planta(0.62, '#58864C', 0.8);
+  // túneis e câmaras do jogador
+  ctx.strokeStyle = '#30261F'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.2 * k;
+  ctx.beginPath(); ctx.moveTo(U(0.47), gy); ctx.lineTo(U(0.48), V(0.22)); ctx.lineTo(U(0.42), V(0.45)); ctx.lineTo(U(0.47), V(0.68)); ctx.moveTo(U(0.48), V(0.22)); ctx.lineTo(U(0.6), V(0.22)); ctx.moveTo(U(0.42), V(0.45)); ctx.lineTo(U(0.3), V(0.45)); ctx.moveTo(U(0.47), V(0.68)); ctx.lineTo(U(0.58), V(0.68));
+  ctx.moveTo(U(0.42), V(0.45)); ctx.lineTo(U(0.26), V(0.34)); ctx.lineTo(U(0.12), V(0.4)); ctx.stroke();
+  const dome = (u, v, s) => { const cw = 34 * k * s, ch = 15 * k * s, cx = U(u), cy = V(v); ctx.fillStyle = '#30261F'; ctx.beginPath(); ctx.moveTo(cx - cw / 2, cy + ch / 2); ctx.lineTo(cx - cw / 2, cy); ctx.quadraticCurveTo(cx, cy - ch * 1.1, cx + cw / 2, cy); ctx.lineTo(cx + cw / 2, cy + ch / 2); ctx.closePath(); ctx.fill(); };
+  dome(0.64, 0.24, 1); dome(0.26, 0.47, 1); dome(0.62, 0.7, 1.3); dome(0.12, 0.42, 0.8);
+  // rival a leste
+  ctx.strokeStyle = 'rgba(120,40,44,0.9)'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(U(1.02), V(0.3)); ctx.lineTo(U(0.86), V(0.32)); ctx.lineTo(U(0.74), V(0.25)); ctx.stroke();
+  ctx.fillStyle = 'rgba(120,40,44,0.95)'; ctx.beginPath(); ctx.arc(U(0.9), V(0.34), 9 * k, PI, 0); ctx.lineTo(U(0.9) + 9 * k, V(0.34) + 4 * k); ctx.lineTo(U(0.9) - 9 * k, V(0.34) + 4 * k); ctx.fill();
+  // regiões fechadas
+  ctx.fillStyle = 'rgba(21,17,14,0.6)'; ctx.fillRect(x, V(0.8), w, y + h - V(0.8)); ctx.fillRect(U(0.78), V(0.55), w, V(0.8) - V(0.55));
+  if (!o.mini) txt(ctx, '?', U(0.2), V(0.9), 14 * Math.max(0.8, k), 'rgba(239,231,220,0.45)', 700, 'center'); txt(ctx, '?', U(0.88), V(0.7), 14 * Math.max(0.8, k), 'rgba(239,231,220,0.45)', 700, 'center');
+  // região nova: segunda planta e segundo cortadouro, com a toca de aranha
+  if (o.mini) { ctx.restore(); return; }
+  ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = C.txt; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(U(0.03), y + 6 * k, U(0.33) - U(0.03), V(0.6) - y - 6 * k, 8); ctx.stroke(); ctx.restore();
+  { ctx.font = '700 12px ' + FONTE; const s = 'Região nova', ww = ctx.measureText(s).width + 16; rr(ctx, U(0.03) + 6, y + 6 * k + 6, ww, 22, 11, 'rgba(21,17,14,0.85)'); txt(ctx, s, U(0.03) + 6 + ww / 2, y + 6 * k + 17, 12, C.txt, 700, 'center'); }
+  const marca = (u, v, ic) => { ctx.fillStyle = C.painel; ctx.strokeStyle = C.perigo; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(U(u), V(v), 12, 0, TAU); ctx.fill(); ctx.stroke(); A.icone(ctx, ic, U(u), V(v), 17); };
+  marca(0.2, 0.18, 'a_toca'); marca(0.9, 0.08, 'a_inimigo');
+  ctx.restore();
+}
+function anoBarra(ctx, x, y, w) {
+  const seg = i => [x + w * i / 4, x + w * (i + 1) / 4 - 3];
+  ESTACOES.forEach(([n, c], i) => { const [a, b] = seg(i); rr(ctx, a, y - 3, b - a, 6, 3, c); txt(ctx, n, a, y + 16, 12, C.txt2); });
+  [[0.4, 'rival', 'Enxame'], [0.68, 'aranha', 'Enxame e aranha'], [0.88, 'aranha', 'Aranha']].forEach(([t, inim], j) => {
+    const cx = x + w * t; ctx.fillStyle = 'rgba(255,79,94,0.5)'; ctx.fillRect(cx - 1, y - 14, 2, 10);
+    ctx.fillStyle = '#2A1E1C'; ctx.strokeStyle = C.perigo; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, y - 28, 14, 0, TAU); ctx.fill(); ctx.stroke();
+    formigaEm(ctx, inim, cx, y - 28, inim === 'aranha' ? 26 : 40, 0);
+    if (j === 1) { ctx.fillStyle = C.txt; ctx.beginPath(); ctx.arc(cx + 11, y - 39, 7, 0, TAU); ctx.fill(); txt(ctx, '2', cx + 11, y - 39, 11, ESC, 700, 'center'); }
+  });
+}
+const NOVIDADES = [
+  ['presa', 'Presa', 'Os inimigos mortos viram comida.'],
+  ['soldado', 'Soldado', 'Luta corpo a corpo. Come pasta.'],
+  ['pasta', 'Pasta nutritiva', 'Fungo e proteína, feita na cozinha.'],
+];
+function cartaoNovidade(ctx, x, y, w, h, n) {
+  painel(ctx, x, y, w, h, 12); rr(ctx, x + 10, y + 10, 40, 40, 10, '#30261F');
+  if (A.CASTAS[n[0]]) formigaEm(ctx, n[0], x + 30, y + 30, 46, -PI / 4); else A.item(ctx, n[0], x + 30, y + 30, 22);
+  txt(ctx, n[1], x + 58, y + 22, 14, C.txt, 700); linhas(ctx, n[2], x + 10, y + 66, w - 20, 12, C.txt2, 400, 16);
+}
+function cardapio(ctx, x, y) {
+  const novos = new Set(['presa', 'proteina', 'quitina', 'pasta', 'soldado', 'cortadeira']);
+  ['folha', 'seiva', 'presa', 'fungo', 'nectar', 'proteina', 'quitina', 'pasta'].forEach((k, i) => { const cx = x + 18 + i * 40; rr(ctx, cx - 17, y - 17, 34, 34, 9, '#30261F'); A.item(ctx, k, cx, y, 18); if (novos.has(k)) { ctx.fillStyle = AMBAR; ctx.beginPath(); ctx.arc(cx + 14, y - 14, 4.5, 0, TAU); ctx.fill(); } });
+  ['operaria', 'cortadeira', 'soldado'].forEach((k, i) => { const cx = x + 18 + i * 40, cy = y + 44; rr(ctx, cx - 17, cy - 17, 34, 34, 9, '#30261F'); formigaEm(ctx, k, cx, cy, 44, -PI / 4); if (novos.has(k)) { ctx.fillStyle = AMBAR; ctx.beginPath(); ctx.arc(cx + 14, cy - 14, 4.5, 0, TAU); ctx.fill(); } });
+  ctx.fillStyle = AMBAR; ctx.beginPath(); ctx.arc(x + 142, y + 44, 4.5, 0, TAU); ctx.fill(); txt(ctx, 'novo nesta fase', x + 152, y + 44, 12, C.txt2);
+}
+function objetivo(ctx, x, y, w) {
+  painel(ctx, x, y, w, 112, 14);
+  rr(ctx, x + 12, y + 12, 36, 36, 10, '#30261F'); formigaEm(ctx, 'soldado', x + 30, y + 30, 46, -PI / 4);
+  txt(ctx, 'Objetivo', x + 58, y + 20, 12, C.txt2, 700); txt(ctx, 'Sobreviver com 6 soldados vivos', x + 58, y + 38, 14, C.txt, 700);
+  [['Criar 4 cortadeiras', 2], ['Nenhuma câmara danificada no ano', 3]].forEach(([s, n], i) => { const yy = y + 70 + i * 24; estrela(ctx, x + 22, yy, 7, false); txt(ctx, '★' + n, x + 36, yy, 12, C.txt2, 700); txt(ctx, s, x + 64, yy, 13, C.txt); });
+}
+function rodapeBriefing(ctx, y) {
+  ctx.fillStyle = C.solo; ctx.fillRect(0, y, WT, HT - y); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, y, WT, 1);
+  botao(ctx, 16, y + 12, 124, 52, 'Ver árvore', 'sec'); botao(ctx, 150, y + 12, 194, 52, 'Começar', 'prim');
+}
+const titBrief = ['Fase 4 · Caçadas', 'Arco 1 · Solo de floresta · ano 4 de 5'];
+const BRIEFING = {
+  A(ctx, v, T) {
+    mapaMini(ctx, 16, 72, 328, 150, T);
+    objetivo(ctx, 16, 234, 328);
+    txt(ctx, 'Novo nesta fase', 16, 372, 14, C.txt, 700); txt(ctx, '5 novidades', WT - 16, 372, 12, C.txt2, 400, 'right');
+    NOVIDADES.forEach((n, i) => cartaoNovidade(ctx, 16 + i * 160, 388, 150, 104, n));
+    txt(ctx, 'O ano', 16, 516, 14, C.txt, 700);
+    anoBarra(ctx, 24, 578, 312);
+    txt(ctx, 'Cardápio da fase', 16, 626, 14, C.txt, 700);
+    cardapio(ctx, 16, 660);
+    const g = ctx.createLinearGradient(0, 600, 0, 664); g.addColorStop(0, 'rgba(21,17,14,0)'); g.addColorStop(1, 'rgba(21,17,14,1)'); ctx.fillStyle = g; ctx.fillRect(0, 600, WT, 64);
+    rodapeBriefing(ctx, 664);
+    topo(ctx, titBrief[0], titBrief[1]);
+  },
+  B(ctx, v, T) {
+    mapaMini(ctx, 0, 60, WT, 350, T, { r: 0 });
+    topo(ctx, titBrief[0], titBrief[1]);
+    rr(ctx, 0, 392, WT, HT - 380, 20, C.painel); rr(ctx, WT / 2 - 18, 402, 36, 4, 2, '#4A3E34');
+    const abas = ['Objetivo', 'Novidades 5', 'Ano', 'Cardápio']; let x = 16;
+    abas.forEach((s, i) => { const w = txt(ctx, s, x, 432, 14, i === 0 ? C.txt : C.txt2, 700); if (i === 0) rr(ctx, x, 446, w, 3, 1.5, C.txt); x += w + 22; });
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, 450, WT, 1);
+    rr(ctx, 16, 468, 44, 44, 10, '#30261F'); formigaEm(ctx, 'soldado', 38, 490, 52, -PI / 4);
+    txt(ctx, 'Sobreviver com 6 soldados vivos', 72, 482, 15, C.txt, 700); txt(ctx, 'Chegar às 12:00 com a rainha viva e 6 soldados', 72, 502, 12, C.txt2);
+    [['Criar 4 cortadeiras', 2], ['Nenhuma câmara danificada no ano', 3]].forEach(([s, n], i) => { const yy = 540 + i * 30; estrela(ctx, 30, yy, 8, false); txt(ctx, '★' + n, 46, yy, 12, C.txt2, 700); txt(ctx, s, 76, yy, 14, C.txt); });
+    rodapeBriefing(ctx, 664);
+  },
+  C(ctx, v, T) {
+    chevron(ctx, 22, 30); txt(ctx, 'Pular', WT - 18, 30, 14, C.txt2, 700, 'right');
+    for (let i = 0; i < 4; i++) rr(ctx, WT / 2 - 38 + i * 20, 27, i === 0 ? 16 : 8, 6, 3, i === 0 ? C.txt : '#4A3E34');
+    painel(ctx, 16, 64, 328, 572, 18);
+    txt(ctx, 'Novo nesta fase · 1 de 5', WT / 2, 96, 13, C.txt2, 700, 'center');
+    rr(ctx, WT / 2 - 70, 124, 140, 140, 28, '#30261F'); A.item(ctx, 'presa', WT / 2, 194, 72);
+    txt(ctx, 'Presa', WT / 2, 300, 24, C.txt, 700, 'center');
+    let y = linhas(ctx, 'Os inimigos mortos viram comida. As operárias levam os corpos para a câmara de presas.', WT / 2, 336, 280, 16, C.txt, 400, 24, 'center');
+    y += 10; const rx = WT / 2 - 86;
+    [['presa', '1'], null, ['proteina', '2'], ['quitina', '1']].forEach((p, i) => { const cx = rx + i * 58; if (!p) { txt(ctx, '→', cx, y + 18, 18, C.txt2, 700, 'center'); return; } rr(ctx, cx - 20, y, 40, 36, 9, '#30261F'); A.item(ctx, p[0], cx - 5, y + 18, 18); txt(ctx, p[1], cx + 11, y + 18, 13, C.txt, 700); });
+    linhas(ctx, 'Como as formigas-de-correição, que caçam outros insetos em grupo.', WT / 2, y + 74, 270, 13, C.txt2, 400, 19, 'center');
+    botao(ctx, 16, 664, 328, 56, 'Próximo', 'prim');
+  },
+};
+
+// ---------- 3b. passo a passo do briefing ----------
+const NOVOS = [
+  { k: 'presa', nome: 'Presa', frase: 'Os inimigos mortos viram comida. As operárias levam os corpos para a câmara de presas.', linha: [['presa', '1'], '→', ['proteina', '2'], ['quitina', '1']], esp: 'Como as formigas-de-correição, que caçam outros insetos em grupo.' },
+  { k: 'soldado', casta: true, nome: 'Soldado', frase: 'Luta corpo a corpo e guarda os túneis. Nasce no berçário e custa pasta nutritiva.', linha: [['pasta', '3'], '→', ['soldado', '1']], esp: 'Como as soldados de Pheidole, de cabeça enorme.' },
+  { k: 'pasta', nome: 'Pasta nutritiva', frase: 'Feita na cozinha, uma câmara nova. Alimenta soldados e cortadeiras.', linha: [['fungo', '2'], '+', ['proteina', '1'], '→', ['pasta', '1']] },
+];
+function pontos(ctx, cx, y, i, n) { const w = (n - 1) * 14 + 16; let x = cx - w / 2; for (let j = 0; j < n; j++) { const on = j === i; rr(ctx, x, y - 3, on ? 16 : 8, 6, 3, on ? C.txt : j < i ? '#7A6A5C' : '#4A3E34'); x += on ? 22 : 14; } }
+function linhaReceita(ctx, cx, y, l) {
+  const larg = l.reduce((s, p) => s + (typeof p === 'string' ? 24 : 50), -10); let x = cx - larg / 2;
+  l.forEach(p => {
+    if (typeof p === 'string') { txt(ctx, p, x + 7, y + 18, 18, C.txt2, 700, 'center'); x += 24; return; }
+    rr(ctx, x, y, 40, 36, 9, '#30261F');
+    if (A.CASTAS[p[0]]) formigaEm(ctx, p[0], x + 15, y + 18, 40, -PI / 4); else A.item(ctx, p[0], x + 15, y + 18, 18);
+    txt(ctx, p[1], x + 31, y + 18, 13, C.txt, 700); x += 50;
+  });
+}
+function passo(ctx, i, n, ultimo, fn) {
+  chevron(ctx, 22, 30); pontos(ctx, WT / 2, 30, i, n); if (!ultimo) txt(ctx, 'Pular', WT - 18, 30, 14, C.txt2, 700, 'right');
+  painel(ctx, 16, 64, 328, 580, 18); fn();
+  if (ultimo) rodapeBriefing(ctx, 664); else botao(ctx, 16, 664, 328, 56, 'Próximo', 'prim');
+}
+function cartaoGrande(ctx, nv, i, tot) {
+  txt(ctx, 'Novo nesta fase · ' + (i + 1) + ' de ' + tot, WT / 2, 96, 13, C.txt2, 700, 'center');
+  rr(ctx, WT / 2 - 70, 124, 140, 140, 28, '#30261F');
+  if (nv.casta) formigaEm(ctx, nv.k, WT / 2, 196, 230, -PI / 4); else A.item(ctx, nv.k, WT / 2, 194, 72);
+  txt(ctx, nv.nome, WT / 2, 300, 24, C.txt, 700, 'center');
+  const y = linhas(ctx, nv.frase, WT / 2, 336, 280, 16, C.txt, 400, 24, 'center') + 10;
+  linhaReceita(ctx, WT / 2, y, nv.linha);
+  if (nv.esp) linhas(ctx, nv.esp, WT / 2, y + 74, 270, 13, C.txt2, 400, 19, 'center');
+}
+function resumoBriefing(ctx, T, i, n) {
+  mapaMini(ctx, 16, 72, 328, 150, T);
+  objetivo(ctx, 16, 234, 328);
+  txt(ctx, 'O ano', 16, 372, 14, C.txt, 700);
+  anoBarra(ctx, 24, 434, 312);
+  txt(ctx, 'Cardápio da fase', 16, 482, 14, C.txt, 700);
+  cardapio(ctx, 16, 516);
+  rr(ctx, 16, 594, 328, 44, 12, '#2E2620', 'rgba(255,255,255,0.06)'); txt(ctx, 'Rever as 3 novidades', 32, 616, 14, C.txt, 700);
+  [0, 1, 2].forEach(j => { const nv = NOVOS[j], cx = 236 + j * 30; if (nv.casta) formigaEm(ctx, nv.k, cx, 616, 34, -PI / 4); else A.item(ctx, nv.k, cx, 616, 14); });
+  chevron(ctx, 326, 616, 'dir', C.txt2);
+  rodapeBriefing(ctx, 664);
+  topo(ctx, titBrief[0], titBrief[1], c => pontos(c, WT - 52, 30, i, n));
+}
+function cMapa(ctx, T) {
+  txt(ctx, 'O mapa', WT / 2, 100, 24, C.txt, 700, 'center');
+  mapaMini(ctx, 28, 128, 304, 280, T);
+  linhas(ctx, 'A região nova, a oeste, tem a segunda planta e uma toca de aranha. Um ninho rival fica a leste.', WT / 2, 444, 280, 15, C.txt, 400, 22, 'center');
+}
+const ONDAS = [['rival', 'Inverno', 'Um enxame de rivais'], ['aranha', 'Primavera', 'Enxame e aranha juntos'], ['aranha', 'Verão', 'A aranha sozinha']];
+function ondaLinha(ctx, y, h, [k, e, d]) {
+  rr(ctx, 32, y, 296, h, 12, '#2A221C');
+  ctx.fillStyle = '#2A1E1C'; ctx.strokeStyle = C.perigo; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(60, y + h / 2, 15, 0, TAU); ctx.fill(); ctx.stroke(); formigaEm(ctx, k, 60, y + h / 2, k === 'aranha' ? 44 : 66, 0);
+  txt(ctx, e, 88, y + h / 2 - 9, 12, C.txt2, 700); txt(ctx, d, 88, y + h / 2 + 9, 14, C.txt);
+}
+function cAno(ctx) {
+  txt(ctx, 'O ano', WT / 2, 100, 24, C.txt, 700, 'center');
+  txt(ctx, 'Ano 4 de 5 · três ondas', WT / 2, 128, 13, C.txt2, 400, 'center');
+  anoBarra(ctx, 40, 230, 280);
+  ONDAS.forEach((o, j) => ondaLinha(ctx, 310 + j * 64, 52, o));
+}
+function cObjetivo(ctx) {
+  txt(ctx, 'Objetivo', WT / 2, 100, 24, C.txt, 700, 'center');
+  objetivo(ctx, 28, 130, 304);
+  txt(ctx, 'Cardápio da fase', 32, 288, 14, C.txt, 700);
+  cardapio(ctx, 28, 324);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(32, 404, 296, 1);
+  linhas(ctx, '"Ver árvore" mostra de onde vem cada item do cardápio e o que ele libera.', WT / 2, 436, 270, 13, C.txt2, 400, 19, 'center');
+}
+function cNovidades(ctx) {
+  txt(ctx, 'Novo nesta fase', WT / 2, 100, 24, C.txt, 700, 'center'); txt(ctx, '3 novidades', WT / 2, 128, 13, C.txt2, 400, 'center');
+  NOVOS.forEach((nv, j) => {
+    const y = 152 + j * 160; rr(ctx, 28, y, 304, 148, 14, '#2A221C');
+    rr(ctx, 40, y + 14, 64, 64, 14, '#30261F'); if (nv.casta) formigaEm(ctx, nv.k, 72, y + 47, 110, -PI / 4); else A.item(ctx, nv.k, 72, y + 46, 34);
+    txt(ctx, nv.nome, 118, y + 28, 16, C.txt, 700); linhas(ctx, nv.frase, 118, y + 50, 200, 13, C.txt2, 400, 18);
+    linhaReceita(ctx, 180, y + 100, nv.linha);
+  });
+}
+// D: o mapa no alto de todos os cartões, com o lugar do tema marcado
+function mapaMarcado(ctx, T, marcas) {
+  const x = 28, y = 78, w = 304, h = 208, gy = y + h * 0.2, U = u => x + u * w, V = v => gy + v * (y + h - gy);
+  mapaMini(ctx, x, y, w, h, T, { mini: true });
+  marcas.forEach(([u, v, s]) => {
+    const cx = U(u), cy = V(v); ctx.fillStyle = 'rgba(245,184,65,0.18)'; ctx.strokeStyle = AMBAR; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.font = '700 12px ' + FONTE; const tw = ctx.measureText(s).width + 16, px = Math.max(x + 6, Math.min(x + w - 6 - tw, cx - tw / 2)), py = cy - 42 < y + 4 ? cy + 20 : cy - 42;
+    rr(ctx, px, py, tw, 22, 11, 'rgba(21,17,14,0.88)'); txt(ctx, s, px + tw / 2, py + 11, 12, C.txt, 700, 'center');
+  });
+}
+const desce = (ctx, fn) => { ctx.save(); ctx.translate(0, 40); fn(); ctx.restore(); };
+const MARCAS = { presa: [[0.9, 0.34, 'Presas vêm dos inimigos']], soldado: [[0.62, 0.7, 'Nasce no berçário']], pasta: [[0.64, 0.24, 'Espaço para a cozinha']] };
+function dNovidade(ctx, nv, j, tot) {
+  txt(ctx, 'Novo nesta fase · ' + (j + 1) + ' de ' + tot, WT / 2, 272, 13, C.txt2, 700, 'center');
+  rr(ctx, 40, 292, 84, 84, 18, '#30261F'); if (nv.casta) formigaEm(ctx, nv.k, 82, 335, 140, -PI / 4); else A.item(ctx, nv.k, 82, 334, 44);
+  txt(ctx, nv.nome, 138, 316, 22, C.txt, 700); linhas(ctx, nv.frase, 138, 344, 186, 13, C.txt2, 400, 18);
+  linhaReceita(ctx, WT / 2, 420, nv.linha);
+  if (nv.esp) linhas(ctx, nv.esp, WT / 2, 494, 270, 13, C.txt2, 400, 19, 'center');
+}
+function dAno(ctx) {
+  txt(ctx, 'O ano', WT / 2, 272, 20, C.txt, 700, 'center');
+  anoBarra(ctx, 40, 344, 280);
+  ONDAS.forEach((o, j) => ondaLinha(ctx, 392 + j * 54, 46, o));
+}
+function dObjetivo(ctx) {
+  txt(ctx, 'Objetivo', WT / 2, 272, 20, C.txt, 700, 'center');
+  objetivo(ctx, 28, 292, 304);
+  txt(ctx, 'Cardápio da fase', 32, 430, 14, C.txt, 700);
+  cardapio(ctx, 28, 466);
+}
+const PASSO = (cap, i, n, ultimo, fn) => ({ cap: cap + (ultimo ? ' · abre aqui ao tentar de novo' : ''), draw: (ctx, v, T) => passo(ctx, i, n, ultimo, () => fn(ctx, T)) });
+const PASSOS = {
+  A: [
+    PASSO('1 a 3 · Novidades', 0, 6, false, ctx => cartaoGrande(ctx, NOVOS[0], 0, 3)),
+    PASSO('4 · O mapa', 3, 6, false, (ctx, T) => cMapa(ctx, T)),
+    PASSO('5 · O ano', 4, 6, false, ctx => cAno(ctx)),
+    PASSO('6 · Objetivo', 5, 6, true, ctx => cObjetivo(ctx)),
+  ],
+  B: [
+    PASSO('1 · Objetivo', 0, 6, false, ctx => cObjetivo(ctx)),
+    PASSO('2 a 4 · Novidades', 1, 6, false, ctx => cartaoGrande(ctx, NOVOS[0], 0, 3)),
+    PASSO('5 · O mapa', 4, 6, false, (ctx, T) => cMapa(ctx, T)),
+    { cap: '6 · O ano', draw: (ctx, v, T) => passo(ctx, 5, 6, true, () => cAno(ctx)) },
+    { cap: 'Ao tentar de novo: abre no objetivo, com "Começar"', draw: (ctx, v, T) => passo(ctx, 0, 6, true, () => cObjetivo(ctx)) },
+  ],
+  C: [
+    PASSO('1 · Novidades', 0, 4, false, ctx => cNovidades(ctx)),
+    PASSO('2 · O mapa', 1, 4, false, (ctx, T) => cMapa(ctx, T)),
+    PASSO('3 · O ano', 2, 4, false, ctx => cAno(ctx)),
+    PASSO('4 · Objetivo', 3, 4, true, ctx => cObjetivo(ctx)),
+  ],
+  D: [
+    ...NOVOS.map((nv, j) => PASSO((j + 1) + ' · Novidade', j, 5, false, (ctx, T) => { mapaMarcado(ctx, T, MARCAS[nv.k]); desce(ctx, () => dNovidade(ctx, nv, j, 3)); })),
+    PASSO('4 · O ano', 3, 5, false, (ctx, T) => { mapaMarcado(ctx, T, [[0.9, 0.34, 'Enxames'], [0.2, 0.18, 'Aranha']]); desce(ctx, () => dAno(ctx)); }),
+    PASSO('5 · Objetivo', 4, 5, true, (ctx, T) => { mapaMarcado(ctx, T, [[0.26, 0.47, 'Rainha']]); desce(ctx, () => dObjetivo(ctx)); }),
+  ],
+};
+
+// ---------- 4. fim de fase ----------
+const NUMEROS = [['46', 'pico de população'], ['18', 'entregas por minuto'], ['5 de 5', 'ondas vencidas']];
+const MOMENTOS = [['3:40', 'A aranha entra pelo cortadouro'], ['5:10', 'Só 1 guarda no túnel da esquerda'], ['7:20', 'A aranha chega à câmara real']], FIM_T = 462;
+function numeros(ctx, x, y, w) { const cw = w / 3; NUMEROS.forEach(([n, s], i) => { const cx = x + cw * i + cw / 2; txt(ctx, n, cx, y, 20, C.txt, 700, 'center'); linhas(ctx, s, cx, y + 22, cw - 8, 12, C.txt2, 400, 15, 'center'); }); }
+function aladas(ctx, x, y) { rr(ctx, x, y - 18, 36, 36, 10, '#30261F'); formigaEm(ctx, 'alada', x + 18, y, 40, -PI / 2, { bate: 0.2 }); txt(ctx, '3 aladas voaram', x + 46, y - 7, 15, C.txt, 700); txt(ctx, 'contam para a linhagem do arco', x + 46, y + 11, 12, C.txt2); }
+const FIM = {
+  A(ctx, v, T, qual) {
+    const img = imagem('ninhoTopo', WT, HT, c => ninhoFundo(c, -2.6, 3.2)); poe(ctx, img, 0, 0, WT, HT); ctx.fillStyle = 'rgba(15,12,10,0.5)'; ctx.fillRect(0, 0, WT, HT);
+    ctx.save(); ctx.translate(0, 132);
+    painel(ctx, 20, 140, 320, 460, 18);
+    if (qual === 'vit') {
+      txt(ctx, 'Vitória', WT / 2, 182, 26, C.veg, 700, 'center'); txt(ctx, 'Fase 4 · Caçadas', WT / 2, 210, 13, C.txt2, 400, 'center');
+      estrelas(ctx, WT / 2 - 56, 260, 2, 22, 56);
+      aladas(ctx, 44, 336); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(40, 372, 280, 1);
+      numeros(ctx, 36, 406, 288);
+      botao(ctx, 36, 480, 288, 52, 'Próxima fase', 'prim'); botao(ctx, 36, 540, 288, 44, 'Ver o ninho', 'fant');
+    } else {
+      txt(ctx, 'Derrota', WT / 2, 182, 26, C.perigo, 700, 'center');
+      linhas(ctx, 'A rainha morreu: o túnel da esquerda tinha só 1 guarda.', WT / 2, 222, 270, 15, C.txt, 700, 21, 'center');
+      const x0 = 50, x1 = 310, y = 320; ctx.fillStyle = '#4A3E34'; ctx.fillRect(x0, y - 2, x1 - x0, 4);
+      txt(ctx, '0:00', x0, y + 22, 12, C.txt2, 400, 'center'); txt(ctx, '7:42', x1, y + 22, 12, C.txt2, 400, 'center');
+      ctx.fillStyle = C.perigo; ctx.beginPath(); ctx.arc(x1, y, 5, 0, TAU); ctx.fill();
+      MOMENTOS.forEach(([t, s], i) => { const [m, ss] = t.split(':'), x = x0 + (x1 - x0) * (m * 60 + +ss) / FIM_T; ctx.fillStyle = C.painel; ctx.strokeStyle = C.txt; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 12, 0, TAU); ctx.fill(); ctx.stroke(); txt(ctx, String(i + 1), x, y, 13, C.txt, 700, 'center'); });
+      MOMENTOS.forEach(([t, s], i) => { const yy = 372 + i * 30; ctx.fillStyle = C.txt; ctx.beginPath(); ctx.arc(52, yy, 10, 0, TAU); ctx.fill(); txt(ctx, String(i + 1), 52, yy, 12, ESC, 700, 'center'); txt(ctx, t, 70, yy, 13, C.txt2, 700); txt(ctx, s, 108, yy, 13, C.txt); });
+      txt(ctx, 'Toque num momento para ver o mapa', WT / 2, 470, 12, C.txt2, 400, 'center');
+      botao(ctx, 36, 492, 288, 52, 'Tentar de novo', 'prim'); botao(ctx, 36, 548, 288, 44, 'Menu', 'fant');
+    }
+    ctx.restore();
+  },
+  B(ctx, v, T, qual) {
+    if (qual === 'vit') {
+      const z = 26, xb = 7, ox = xb - 180 / z, oy = -400 / z;
+      mundo(ctx, z, ox, oy, null, tags => {
+        ceu(ctx, -4, 22, 'verao'); A.solo(ctx, -4, -0.3, 22, 20, z, 8);
+        A.superficie(ctx, 'verao', -4, 22, z, T, [{ tipo: 'dente', x: 2.6, h: 1.4 }, { tipo: 'capim', x: 4.6, h: 0.9 }, { tipo: 'folhaLarga', x: 10.6, h: 1.6 }, { tipo: 'trevo', x: 12.4, h: 0.7 }], [xb]);
+        A.tunel(ctx, A.curve({ x: xb, y: A.gnd(xb) }, { x: xb + 0.4, y: 8 }, 0.1), 2, 'livre', z, { T, formigas: 0.3, dir: 'duplo', tags });
+        const t = T % 9, y0 = A.gnd(xb) - 0.15;
+        for (let k = 0; k < 9; k++) {
+          const u0 = t - 0.3 - k * 0.42, dur = 5; if (u0 < 0 || u0 > dur) continue; const u = u0 / dur;
+          const pos = uu => { const a = -PI / 2 + (k - 4) * 0.16, d = 12 * suave(clamp(uu * 1.05)), w = 0.35 * (Math.sin(uu * 9 + k * 1.7) - Math.sin(k * 1.7)) * (0.3 + uu); return { x: xb + Math.cos(a) * d - Math.sin(a) * w, y: y0 + Math.sin(a) * d + Math.cos(a) * w }; };
+          const p = pos(u), p2 = pos(Math.min(1, u + 0.01));
+          ctx.save(); ctx.globalAlpha = 1 - clamp((u - 0.7) / 0.3); A.ant(ctx, 'alada', p.x, p.y, Math.atan2(p2.y - p.y, p2.x - p.x), z, { scale: 2.1 - 1.1 * u, bate: 0.5 + 0.5 * Math.sin(T * TAU * 6 + k) }); ctx.restore();
+        }
+      });
+      txt(ctx, 'Vitória', WT / 2, 64, 28, C.txt, 700, 'center'); txt(ctx, 'Fase 4 · Caçadas', WT / 2, 94, 13, C.txt2, 400, 'center');
+      const t = T % 9; for (let i = 0; i < 3; i++) { const x = WT / 2 + (i - 1) * 62, k = i < 2 ? volta(clamp((t - 0.5 - i * 0.4) / 0.4)) : 1; estrela(ctx, x, 150, 24, false); if (i < 2 && k > 0) estrela(ctx, x, 150, 24, true, k); }
+      txt(ctx, 'Nenhuma câmara danificada no ano', WT / 2, 190, 12, C.txt2, 400, 'center'); estrela(ctx, WT / 2 - 112, 190, 5, false);
+      painel(ctx, 16, 452, 328, 184, 16);
+      aladas(ctx, 32, 492); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(32, 526, 296, 1);
+      numeros(ctx, 24, 560, 312);
+      botao(ctx, 16, 650, 328, 56, 'Próxima fase', 'prim');
+    } else {
+      const img = imagem('camaraApagada', WT, 400, c => {
+        const z = 62, ox = 1.5 - 180 / z, oy = 1 - 236 / z;
+        mundo(c, z, ox, oy, null, tags => {
+          A.solo(c, ox - 1, oy - 1, 9, 9, z, 4);
+          const N = { x: -2.6, y: 1.7 }; A.tunel(c, A.curve({ x: -6, y: 1.9 }, N, 0.05), 2, 'livre', z, { T: 2 });
+          A.ligacao(c, SP('real', 'L'), 0, 0, N, 2, z, { T: 2, tags, seed: 7, est: 'produzindo' }); A.no(c, N.x, N.y, 2, z);
+          A.ant(c, 'aranha', 1.95, 1.62, PI, z, {}); A.ant(c, 'rival', -1.6, 1.72, 0, z, {}); A.ant(c, 'rival', -0.9, 1.78, 0.1, z, {});
+        });
+      });
+      poe(ctx, img, 0, 0, WT, 400, 'grayscale(0.85) brightness(0.62)');
+      const g = ctx.createLinearGradient(0, 300, 0, 400); g.addColorStop(0, 'rgba(21,17,14,0)'); g.addColorStop(1, 'rgba(21,17,14,1)'); ctx.fillStyle = g; ctx.fillRect(0, 300, WT, 100);
+      txt(ctx, 'A rainha morreu', WT / 2, 392, 24, C.perigo, 700, 'center');
+      linhas(ctx, 'O túnel da esquerda tinha só 1 guarda quando a aranha chegou.', WT / 2, 424, 300, 14, C.txt, 400, 20, 'center');
+      // gráfico: vida da rainha e população, com os 3 momentos
+      painel(ctx, 16, 462, 328, 176, 14);
+      const gx0 = 34, gx1 = 326, gy0 = 492, gy1 = 590, X = s => gx0 + (gx1 - gx0) * s / FIM_T;
+      ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(gx0, gy1, gx1 - gx0, 1);
+      ctx.strokeStyle = C.txt2; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath();
+      for (let s = 0; s <= FIM_T; s += 6) { const p = s < 300 ? 0.25 + 0.6 * s / 300 : 0.85 - 0.25 * (s - 300) / 162; const y = gy1 - (gy1 - gy0) * p; s ? ctx.lineTo(X(s), y) : ctx.moveTo(X(s), y); } ctx.stroke();
+      ctx.strokeStyle = C.perigo; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let s = 0; s <= FIM_T; s += 3) { const p = s < 410 ? 1 : 1 - (s - 410) / 52; const y = gy1 - (gy1 - gy0) * Math.max(0, p); s ? ctx.lineTo(X(s), y) : ctx.moveTo(X(s), y); } ctx.stroke();
+      MOMENTOS.forEach(([t], i) => { const [m, ss] = t.split(':'), x = X(m * 60 + +ss); ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(239,231,220,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, gy0 - 6); ctx.lineTo(x, gy1); ctx.stroke(); ctx.restore(); ctx.fillStyle = C.txt; ctx.beginPath(); ctx.arc(x, gy1, 10, 0, TAU); ctx.fill(); txt(ctx, String(i + 1), x, gy1, 12, ESC, 700, 'center'); });
+      txt(ctx, '0:00', gx0, gy1 + 22, 12, C.txt2); txt(ctx, '7:42', gx1, gy1 + 22, 12, C.txt2, 400, 'right');
+      rr(ctx, 34, 478, 14, 3, 1.5, C.perigo); txt(ctx, 'Vida da rainha', 54, 480, 12, C.txt); rr(ctx, 160, 478, 14, 3, 1.5, C.txt2); txt(ctx, 'População', 180, 480, 12, C.txt);
+      txt(ctx, 'Toque num número para ver o mapa', WT / 2, 626, 12, C.txt2, 400, 'center');
+      botao(ctx, 16, 650, 228, 56, 'Tentar de novo', 'prim'); botao(ctx, 252, 650, 92, 56, 'Menu', 'sec');
+    }
+  },
+  C(ctx, v, T, qual) {
+    if (qual === 'vit') {
+      txt(ctx, 'Vitória', 20, 62, 26, C.txt, 700); txt(ctx, 'Fase 4 · Caçadas', 20, 90, 13, C.txt2);
+      painel(ctx, 16, 116, 328, 128, 14);
+      [['Sobreviver com 6 soldados vivos', 1], ['Criar 4 cortadeiras', 1], ['Nenhuma câmara danificada no ano', 0]].forEach(([s, ok], i) => { const y = 146 + i * 36; estrela(ctx, 38, y, 10, ok); txt(ctx, s, 60, y, 14, ok ? C.txt : C.txt2); });
+      painel(ctx, 16, 258, 328, 4 * 52, 14);
+      [['aladas', 'Aladas que voaram', '3'], ['populacao', 'Pico de população', '46'], ['carregar', 'Entregas por minuto', '18'], ['guardar', 'Ondas vencidas', '5 de 5']].forEach(([ic, s, n], i) => { const y = 284 + i * 52; if (i) { ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(32, y - 26, 296, 1); } A.icone(ctx, ic, 40, y, 18, C.txt2); txt(ctx, s, 62, y, 14, C.txt); txt(ctx, n, 328, y, 16, C.txt, 700, 'right'); });
+      botao(ctx, 16, 650, 328, 56, 'Próxima fase', 'prim'); botao(ctx, 16, 594, 328, 44, 'Ver o ninho', 'fant');
+    } else {
+      txt(ctx, 'Derrota', 20, 62, 26, C.perigo, 700); txt(ctx, 'Fase 4 · Caçadas · 7:42', 20, 90, 13, C.txt2);
+      painel(ctx, 16, 116, 328, 78, 14); linhas(ctx, 'A rainha morreu: o túnel da esquerda tinha só 1 guarda.', 32, 142, 296, 15, C.txt, 700, 22);
+      txt(ctx, 'Três momentos', 16, 222, 14, C.txt, 700);
+      MOMENTOS.forEach(([t, s], i) => {
+        const y = 240 + i * 92; painel(ctx, 16, y, 328, 80, 14);
+        const img = imagem('mini' + i, 96, 60, c => mapaMini(c, 0, 0, 96, 60, 0, { r: 8, mini: true })); poe(ctx, img, 28, y + 10, 96, 60);
+        ctx.strokeStyle = C.perigo; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(28 + 96 * [0.47, 0.3, 0.62][i], y + 10 + 60 * [0.3, 0.6, 0.86][i], 7, 0, TAU); ctx.stroke();
+        txt(ctx, t, 138, y + 26, 13, C.txt2, 700); linhas(ctx, s, 138, y + 48, 170, 14, C.txt, 400, 19); chevron(ctx, 324, y + 40, 'dir', C.txt2);
+      });
+      botao(ctx, 16, 650, 328, 56, 'Tentar de novo', 'prim'); botao(ctx, 16, 594, 328, 44, 'Menu', 'fant');
+    }
+  },
+};
+
+// ---------- 5. árvore ----------
+const NIVEIS = [['Natural', ['folha', 'seiva', 'presa', 'argila']], ['N1', ['fungo', 'nectar', 'proteina', 'quitina', 'barro']], ['N2', ['geleia', 'pasta', 'acido', 'cola', 'carapaca']], ['N3', ['feromonio', 'gosma']]];
+const ARESTAS = [['folha', 'fungo'], ['seiva', 'nectar'], ['presa', 'proteina'], ['presa', 'quitina'], ['argila', 'barro'], ['fungo', 'geleia'], ['nectar', 'geleia'], ['fungo', 'pasta'], ['proteina', 'pasta'], ['nectar', 'acido'], ['proteina', 'acido'], ['nectar', 'cola'], ['barro', 'cola'], ['quitina', 'carapaca'], ['barro', 'carapaca'], ['geleia', 'feromonio'], ['acido', 'feromonio'], ['acido', 'gosma'], ['cola', 'gosma']];
+const CURTO = { folha: 'Folha', seiva: 'Seiva', presa: 'Presa', argila: 'Argila', fungo: 'Fungo', nectar: 'Néctar', proteina: 'Proteína', quitina: 'Quitina', barro: 'Barro', geleia: 'Geleia', pasta: 'Pasta', acido: 'Ácido', cola: 'Cola', carapaca: 'Carapaça', feromonio: 'Feromônio', gosma: 'Gosma' };
+const LIBERADO = new Set(['folha', 'seiva', 'presa', 'fungo', 'nectar', 'proteina', 'quitina', 'pasta']);
+const ESCOLHIDO = 'pasta';
+const ACESO = (() => { const s = new Set([ESCOLHIDO]); let mudou = true; while (mudou) { mudou = false; ARESTAS.forEach(([a, b]) => { if (s.has(b) && !s.has(a)) { s.add(a); mudou = true; } }); } return s; })();
+function noArvore(ctx, k, x, y, w, h, o = {}) {
+  const lib = LIBERADO.has(k), sel = k === ESCOLHIDO, aceso = ACESO.has(k);
+  
+  rr(ctx, x - w / 2, y - h / 2, w, h, 12, '#30261F', sel ? C.txt : aceso ? 'rgba(239,231,220,0.45)' : 'rgba(255,255,255,0.05)', sel ? 2.5 : 1.5);
+  ctx.save(); if (!aceso) ctx.globalAlpha = lib ? 0.7 : 0.4; A.item(ctx, k, x, y - h * 0.15, o.ic || 20, { gray: !lib }); txt(ctx, CURTO[k], x, y + h * 0.29, o.ft || 12, lib ? C.txt : C.txt2, sel ? 700 : 400, 'center'); ctx.restore();
+  if (!lib) { ctx.fillStyle = '#15110E'; ctx.beginPath(); ctx.arc(x + w / 2 - 6, y - h / 2 + 6, 9, 0, TAU); ctx.fill(); cadeado(ctx, x + w / 2 - 6, y - h / 2 + 6, 11); }
+}
+function detalheArvore(ctx, y) {
+  painel(ctx, 12, y, 336, HT - y - 12, 16);
+  rr(ctx, 26, y + 14, 48, 48, 12, '#30261F'); A.item(ctx, 'pasta', 50, y + 38, 26);
+  txt(ctx, 'Pasta nutritiva', 86, y + 28, 16, C.txt, 700); txt(ctx, 'Cozinha · 6 s', 86, y + 48, 12, C.txt2);
+  let x = 28; const yr = y + 92;
+  [['fungo', '2'], '+', ['proteina', '1'], '→', ['pasta', '1']].forEach(p => { if (typeof p === 'string') { txt(ctx, p, x + 6, yr, 16, C.txt2, 700, 'center'); x += 14; return; } rr(ctx, x, yr - 16, 44, 32, 9, '#30261F'); A.item(ctx, p[0], x + 15, yr, 16); txt(ctx, p[1], x + 31, yr, 13, C.txt, 700); x += 54; });
+  txt(ctx, 'Libera', 28, y + 132, 12, C.txt2, 700);
+  [['cortadeira', 'Cortadeira', 1], ['soldado', 'Soldado', 1], ['saqueadora', 'Saqueadora', 0]].forEach(([k, s, ok], i) => { const cx = 28 + i * 104; ctx.save(); if (!ok) ctx.globalAlpha = 0.45; rr(ctx, cx, y + 146, 36, 36, 9, '#30261F'); formigaEm(ctx, k, cx + 18, y + 164, 44, -PI / 4); txt(ctx, s, cx + 42, y + 164, 12, C.txt); ctx.restore(); if (!ok) cadeado(ctx, cx + 33, y + 149, 10); });
+}
+function arestas(ctx, pos, fn) {
+  ARESTAS.forEach(([a, b]) => { const on = ACESO.has(a) && ACESO.has(b); fn(pos[a], pos[b], on, a, b); });
+}
+const RECEITA = { fungo: [['folha', 2]], nectar: [['seiva', 2]], proteina: [['presa', 1]], quitina: [['presa', 1]], barro: [['argila', 2]], geleia: [['fungo', 2], ['nectar', 2]], pasta: [['fungo', 2], ['proteina', 1]], acido: [['nectar', 1], ['proteina', 1]], cola: [['nectar', 1], ['barro', 1]], carapaca: [['quitina', 2], ['barro', 1]], feromonio: [['geleia', 1], ['acido', 1]], gosma: [['acido', 1], ['cola', 1]] };
+// posições em colunas; os N3 ficam na média da altura dos ingredientes
+function colunas(xs, y0, y1) {
+  const pos = {}, step = (y1 - y0) / 4;
+  NIVEIS.forEach(([n, ks], c) => ks.forEach((k, i) => {
+    if (c === 3) { const ps = ARESTAS.filter(([a, b]) => b === k).map(([a]) => pos[a].y); pos[k] = { x: xs[c], y: ps.reduce((s, y) => s + y, 0) / ps.length }; }
+    else pos[k] = { x: xs[c], y: ks.length === 5 ? y0 + i * step : y0 + step * 0.5 + i * step };
+  }));
+  return pos;
+}
+const bez = (p0, p1, p2, p3, u) => { const m = 1 - u; return { x: m * m * m * p0.x + 3 * m * m * u * p1.x + 3 * m * u * u * p2.x + u * u * u * p3.x, y: m * m * m * p0.y + 3 * m * m * u * p1.y + 3 * m * u * u * p2.y + u * u * u * p3.y }; };
+function soloFundo(ctx, y0, y1, semente) {
+  const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#6E5844'); g.addColorStop(1, '#584535'); ctx.fillStyle = g; ctx.fillRect(0, y0, WT, y1 - y0);
+  const r = A.rng(semente); for (let i = 0; i < 46; i++) { const y = y0 + 6 + r() * (y1 - y0 - 12), x = r() * WT; ctx.fillStyle = r() < 0.5 ? 'rgba(130,108,84,0.45)' : 'rgba(60,46,34,0.4)'; ctx.beginPath(); ctx.ellipse(x, y, 2 + r() * 5, 1.5 + r() * 3, r() * 3, 0, TAU); ctx.fill(); }
+}
+function detalheCurto(ctx, y) {
+  painel(ctx, 12, y, 336, HT - y - 12, 16);
+  rr(ctx, 26, y + 12, 40, 40, 11, '#30261F'); A.item(ctx, 'pasta', 46, y + 32, 22);
+  txt(ctx, 'Pasta nutritiva', 76, y + 24, 16, C.txt, 700); txt(ctx, 'Cozinha · 6 s', 76, y + 42, 12, C.txt2);
+  let x = 26; const yr = y + 86;
+  [['fungo', '2'], '+', ['proteina', '1'], '→', ['pasta', '1']].forEach(p => { if (typeof p === 'string') { txt(ctx, p, x + 5, yr, 15, C.txt2, 700, 'center'); x += 12; return; } rr(ctx, x, yr - 15, 40, 30, 8, '#30261F'); A.item(ctx, p[0], x + 13, yr, 15); txt(ctx, p[1], x + 29, yr, 12, C.txt, 700); x += 48; });
+  txt(ctx, 'Libera', 236, y + 62, 11, C.txt2, 700);
+  [['cortadeira', 1], ['soldado', 1], ['saqueadora', 0]].forEach(([k, ok], i) => { const cx = 236 + i * 36; ctx.save(); if (!ok) ctx.globalAlpha = 0.45; rr(ctx, cx, yr - 15, 30, 30, 8, '#30261F'); formigaEm(ctx, k, cx + 15, yr, 38, -PI / 4); ctx.restore(); if (!ok) cadeado(ctx, cx + 27, yr - 13, 9); });
+}
+// árvore em linhas: um nível por linha (ys na ordem natural → N3)
+function arvoreVertical(ctx, ys, desce) {
+  const X = { folha: 40, seiva: 110, presa: 215, argila: 320, fungo: 40, nectar: 110, proteina: 180, quitina: 250, barro: 320, geleia: 46, pasta: 113, acido: 180, cola: 247, carapaca: 314, feromonio: 113, gosma: 214 };
+  const pos = {}, h = 54, d = desce ? 1 : -1;
+  NIVEIS.forEach(([n, ks], c) => { ks.forEach(k => pos[k] = { x: X[k], y: ys[c] }); txt(ctx, n, 12, ys[c] - h / 2 - 12, 12, C.txt2, 700); ctx.fillStyle = 'rgba(255,255,255,0.04)'; { const x0 = 20 + ctx.measureText(n).width; ctx.fillRect(x0, ys[c] - h / 2 - 12, WT - 12 - x0, 1); } });
+  arestas(ctx, pos, (a, b, on) => {
+    const y0 = a.y + d * h / 2, y1 = b.y - d * h / 2, m = (y1 - y0) * 0.5;
+    ctx.strokeStyle = on ? C.txt : 'rgba(239,231,220,0.13)'; ctx.lineWidth = on ? 2.2 : 1.5; ctx.beginPath(); ctx.moveTo(a.x, y0); ctx.bezierCurveTo(a.x, y0 + m, b.x, y1 - m, b.x, y1); ctx.stroke();
+  });
+  Object.keys(pos).forEach(k => noArvore(ctx, k, pos[k].x, pos[k].y, 62, h));
+}
+const ARVORE = {
+  A(ctx, v, T) {
+    const pos = {}, xs = [44, 132, 220, 308];
+    NIVEIS.forEach(([n, ks], c) => { const y0 = 112, y1 = 488, step = (y1 - y0) / 4; ks.forEach((k, i) => { pos[k] = { x: xs[c], y: ks.length === 5 ? y0 + i * step : ks.length === 4 ? y0 + step * 0.5 + i * step : y0 + step * (1 + i * 1.6) }; }); txt(ctx, n, xs[c], 82, 12, C.txt2, 700, 'center'); });
+    arestas(ctx, pos, (a, b, on) => { ctx.strokeStyle = on ? C.txt : 'rgba(239,231,220,0.13)'; ctx.lineWidth = on ? 2.2 : 1.5; ctx.beginPath(); ctx.moveTo(a.x + 32, a.y); ctx.bezierCurveTo(a.x + 56, a.y, b.x - 56, b.y, b.x - 32, b.y); ctx.stroke(); });
+    Object.keys(pos).forEach(k => noArvore(ctx, k, pos[k].x, pos[k].y, 64, 52));
+    detalheArvore(ctx, 530);
+    topo(ctx, 'Árvore', 'Fase 4 · o cadeado chega depois', pausado);
+  },
+  B(ctx, v, T) {
+    const xs = [44, 132, 220, 308], pos = colunas(xs, 124, 548);
+    NIVEIS.forEach(([n], c) => txt(ctx, n, xs[c], 84, 12, C.txt2, 700, 'center'));
+    arestas(ctx, pos, (a, b, on) => { ctx.strokeStyle = on ? C.txt : 'rgba(239,231,220,0.13)'; ctx.lineWidth = on ? 2.2 : 1.5; ctx.beginPath(); ctx.moveTo(a.x + 35, a.y); ctx.bezierCurveTo(a.x + 58, a.y, b.x - 58, b.y, b.x - 35, b.y); ctx.stroke(); });
+    Object.keys(pos).forEach(k => noArvore(ctx, k, pos[k].x, pos[k].y, 70, 64, { ic: 26, ft: 13 }));
+    detalheCurto(ctx, 600);
+    topo(ctx, 'Árvore', 'Fase 4 · o cadeado chega depois', pausado);
+  },
+  C(ctx, v, T) {
+    arvoreVertical(ctx, [118, 234, 350, 466], true);
+    detalheArvore(ctx, 530);
+    topo(ctx, 'Árvore', 'Fase 4 · o cadeado chega depois', pausado);
+  },
+  D(ctx, v, T) {
+    arvoreVertical(ctx, [466, 350, 234, 118], false);
+    detalheArvore(ctx, 530);
+    topo(ctx, 'Árvore', 'Fase 4 · o cadeado chega depois', pausado);
+  },
+};
+function pausado(ctx) { rr(ctx, WT - 104, 18, 90, 26, 13, '#2E2620'); A.icone(ctx, 'pausa', WT - 88, 31, 12, C.txt2); txt(ctx, 'Em pausa', WT - 77, 31, 12, C.txt2, 700); }
+
+// ---------- 6. configurações (sem pergunta) ----------
+function configuracoes(ctx) {
+  let y = 92;
+  const grupo = s => { txt(ctx, s, 20, y, 13, C.txt2, 700); y += 22; };
+  const slider = (s, k) => { painel(ctx, 12, y, 336, 60, 12); txt(ctx, s, 28, y + 20, 15, C.txt, 700); txt(ctx, Math.round(k * 100) + '%', 332, y + 20, 13, C.txt2, 700, 'right'); rr(ctx, 28, y + 40, 304, 5, 2.5, '#3A3028'); rr(ctx, 28, y + 40, 304 * k, 5, 2.5, C.txt); ctx.fillStyle = C.txt; ctx.beginPath(); ctx.arc(28 + 304 * k, y + 42.5, 9, 0, TAU); ctx.fill(); y += 68; };
+  const chave = (s, d, on) => { painel(ctx, 12, y, 336, 64, 12); txt(ctx, s, 28, y + 22, 15, C.txt, 700); txt(ctx, d, 28, y + 43, 12, C.txt2); rr(ctx, 290, y + 19, 44, 26, 13, on ? C.txt : '#3A3028'); ctx.fillStyle = on ? ESC : C.txt2; ctx.beginPath(); ctx.arc(on ? 321 : 303, y + 32, 9, 0, TAU); ctx.fill(); y += 72; };
+  grupo('Som'); slider('Música', 0.7); slider('Efeitos e ambiente', 0.85); y += 8;
+  grupo('Jogo'); chave('Pausa automática', 'Pausa ao abrir o modo de construção (D36)', false); chave('Selos de longe', 'Ícone do problema sobre a câmara, de longe', true); y += 8;
+  grupo('Acessibilidade'); chave('Movimento reduzido', 'Também segue a configuração do sistema', false);
+  painel(ctx, 12, y, 336, 64, 12); txt(ctx, 'Tamanho do texto', 28, y + 32, 15, C.txt, 700);
+  ['100%', '115%', '130%'].forEach((s, i) => { const x = 178 + i * 54; rr(ctx, x, y + 16, 50, 32, 9, i === 0 ? C.txt : '#2E2620'); txt(ctx, s, x + 25, y + 32, 12, i === 0 ? ESC : C.txt2, 700, 'center'); }); y += 80;
+  grupo('Idioma'); painel(ctx, 12, y, 336, 52, 12); txt(ctx, 'Português (Brasil)', 28, y + 26, 15, C.txt, 700); chevron(ctx, 330, y + 26, 'dir', C.txt2);
+  topo(ctx, 'Configurações');
 }
 
 // ---------- quadros ----------
 const views = [];
-const io = new IntersectionObserver(es => es.forEach(e => { e.target._v.vis = e.isIntersecting; }), { rootMargin: '120px' });
+const io = new IntersectionObserver(es => es.forEach(e => { e.target._v.vis = e.isIntersecting; }), { rootMargin: '200px' });
 function quadro(parent, cfgF, o, cap) {
   const box = el('div', null, null, parent), q = el('div', 'quadro', null, box), cv = el('canvas', null, null, q);
-  cv.width = 360 * DPR; cv.height = o.H * DPR;
-  const v = Object.assign({ cv, ctx: cv.getContext('2d'), W: 360, cfgF, vis: false }, o); cv._v = v; views.push(v); io.observe(cv);
+  cv.width = WT * DPR; cv.height = HT * DPR;
+  const v = Object.assign({ cv, ctx: cv.getContext('2d'), W: WT, H: HT, cfgF, vis: false, feito: false }, o); cv._v = v; views.push(v); io.observe(cv);
   if (cap) el('p', 'cap', cap, box);
   return box;
 }
 let T = 0;
 function render(v) {
-  const ctx = v.ctx, cfg = v.cfgF(); A.TEMPO = T;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, v.W, v.H);
-  const extra = {};
-  if (v.z) {
-    const k = DPR * v.z; ctx.setTransform(k, 0, 0, k, -v.ox * k, -v.oy * k);
-    const tags = []; cenaDep(ctx, v.z, T, tags, cfg, extra); if (tags.length) A.tagsDraw(ctx, tags, v.z);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (cfg.paradas === 'B' && extra.g) { const g = extra.g; balao(ctx, (g.cx + 0.35 - v.ox) * v.z, (g.yt - v.oy) * v.z - 22); } // balão acima do teto, apontando para o grupo
-  } else fundo(ctx, v.W, v.H);
-  if (v.hud) v.hud(ctx, v, T, cfg);
+  const cfg = v.cfgF(), anima = v.anima ? v.anima(cfg) : false;
+  if (v.feito && !anima) return;
+  const ctx = v.ctx; A.TEMPO = T;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = C.solo; ctx.fillRect(0, 0, WT, HT);
+  v.draw(ctx, v, T, cfg); v.feito = true;
 }
 let last = 0;
 function loop(now) { requestAnimationFrame(loop); if (now - last < 33) return; last = now; T = now / 1000; for (const v of views) if (v.vis && v.cv.isConnected) render(v); }
-
-// barra de baixo (simplificada), para o quadro da tela inteira
-function baixo(ctx, W, H) {
-  ctx.fillStyle = '#1B1612'; ctx.fillRect(0, H - 112, W, 112); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, H - 112, W, 1); ctx.fillRect(0, H - 64, W, 1);
-  [['carregar', 8], ['escavar', 4], ['cuidar', 6], ['guardar', 3], ['reserva', 5]].forEach(([k, n], i) => { const x = 22 + i * 64; A.icone(ctx, k, x, H - 88, 18, C.txt2); txt(ctx, String(n), x + 14, H - 88, 13, C.txt, 700); });
-  [['construir', 'Construir', 12], ['expedicao', 'Expedição', 150]].forEach(([k, s, x]) => { ctx.fillStyle = '#2A221C'; ctx.beginPath(); ctx.roundRect(x, H - 56, 128, 48, 12); ctx.fill(); A.icone(ctx, k, x + 24, H - 32, 18, C.txt); txt(ctx, s, x + 40, H - 32, 13, C.txt, 700); });
-  A.icone(ctx, 'menu', W - 32, H - 32, 20, C.txt2);
-}
 const VISTAS = {
-  previsao: [
-    { cap: 'Saldo negativo, 1:22 para acabar', H: 112, hud: (ctx, v, T, c) => { const y = ilhaTempo(ctx, v.W, T, { ...c, outono: false }); ilhaColonia(ctx, v.W, y + 6, T, { ...c, fungo: 11 }); } },
-    { cap: 'Urgente: 0:22 para acabar', H: 112, hud: (ctx, v, T, c) => { const y = ilhaTempo(ctx, v.W, T, { ...c, outono: false }); ilhaColonia(ctx, v.W, y + 6, T, { ...c, fungo: 3 }); } },
-  ],
-  inverno: [
-    { cap: 'Outono: o estoque não cobre (45 de 60)', H: 70, hud: (ctx, v, T, c) => ilhaTempo(ctx, v.W, T, { ...c, outono: true, estoque: 45 }) },
-    { cap: 'Outono: o estoque cobre (72 de 60)', H: 70, hud: (ctx, v, T, c) => ilhaTempo(ctx, v.W, T, { ...c, outono: true, estoque: 72 }) },
-  ],
-  paradas: [
-    { cap: 'Perto · 40 dp', z: 40, H: 160, ox: -0.6, oy: 0.25 },
-    { cap: 'Médio · 22 dp', z: 22, H: 120, ox: -3.6, oy: -0.6 },
-  ],
+  arvore: () => [{ draw: (ctx, v, T, c) => ARVORE[c.arvore](ctx, v, T) }],
+  passos: k => PASSOS[k],
 };
+// o fluxo inteiro, com o que a rodada 17 decidiu (D130)
+const FLUXO = [
+  ['Menu · A', { draw: (ctx, v, T) => MENU.A(ctx, v, T), anima: () => true }],
+  ['Campanha · A', { draw: (ctx, v, T) => CAMPANHA.A(ctx, v, T), anima: () => true }],
+  ['Briefing · primeiro passo', c => PASSOS[c.passos][0]],
+  ['Briefing · último passo', c => PASSOS[c.passos].filter(p => !p.cap.startsWith('Ao tentar')).at(-1)],
+  ['Briefing · ao tentar de novo', c => PASSOS[c.passos].find(p => p.cap.startsWith('Ao tentar')) || PASSOS[c.passos].at(-1)],
+  ['Vitória · B', { draw: (ctx, v, T) => FIM.B(ctx, v, T, 'vit'), anima: () => true }],
+  ['Derrota · A', { draw: (ctx, v, T) => FIM.A(ctx, v, T, 'der') }],
+  ['Árvore', c => VISTAS.arvore()[0]],
+];
 
 // ---------- página ----------
 const main = document.getElementById('main'), pickers = [];
@@ -232,13 +777,13 @@ const selIn = document.getElementById('selIn');
 Object.keys(ROT).forEach(d => { const g = el('div', 'grp', '<b>' + ROT[d] + '</b>', selIn); Object.keys(OP[d]).forEach(v => { const c = el('button', 'chip', v, g); c.dataset.d = d; c.dataset.v = v; c.onclick = () => escolher(d, v); }); });
 function secao(id, titulo, lead) { const s = el('section', null, null, main); s.id = id; el('h2', null, titulo, s); el('p', 'lead', lead, s); return s; }
 const secs = {
-  previsao: secao('previsao', '1. Previsão na ilha do fungo', 'O saldo ficou negativo. É o aviso mais importante: chega minutos antes da fome.'),
-  inverno: secao('inverno', '2. Estoque para o inverno', 'No outono, o jogador precisa saber se o fungo guardado cobre o inverno, quando não há folha (02 §9).'),
-  paradas: secao('paradas', '3. Formigas paradas no mapa', 'O fungo acabou: 7 formigas pararam e esperam junto do depósito (D127).'),
+  arvore: secao('arvore', '1. Árvore: horizontal ou vertical', 'A árvore escolhida (quatro colunas, sem destaque extra) em quatro arranjos. Em todas, a pasta nutritiva está tocada: acende o que entra nela, e o painel mostra a receita e o que ela libera.'),
+  passos: secao('passos', '2. Briefing: um tema por cartão', 'Fase 4, com 3 novidades. Em todas as variações, "Pular" leva ao último cartão, e ao tentar a fase de novo o briefing abre direto nele.'),
 };
 const grids = {}; Object.keys(secs).forEach(d => grids[d] = el('div', 'grid', null, secs[d]));
-const s4 = secao('todos', '4. Tudo junto, com a fome começando', 'Muda junto com a barra de cima. Fungo zerado: o alerta abaixo das ilhas, com a vida da rainha caindo (D128), e as formigas paradas no depósito.');
-const demo4 = el('div', 'demo', null, s4);
+grids.passos.style.gridTemplateColumns = '1fr';
+const s3 = secao('todos', '3. Tudo junto, na ordem do fluxo', 'Menu, campanha, briefing, vitória, derrota e árvore, com o que já foi decidido e o que está marcado na barra de cima.');
+const demo3 = el('div', 'demo', null, s3);
 const res = el('div', null, null, main); res.id = 'resumo';
 function montaTudo() {
   views.length = 0; pickers.length = 0;
@@ -247,13 +792,13 @@ function montaTudo() {
     Object.keys(OP[d]).forEach(k => {
       const o = OP[d][k], c = el('div', 'card', null, grids[d]), hd = el('div', 'hd', null, c); el('h3', null, o.nome, hd); if (REC[d] === k) el('span', 'tag', '⭐ recomendado', hd);
       el('div', 'sub', o.desc + '<br><span style="color:var(--veg)">+</span> ' + o.p + '<br><span style="color:var(--perigo)">−</span> ' + o.c, c);
-      VISTAS[d].forEach(vs => quadro(c, () => ({ ...SEL, [d]: k }), vs, vs.cap));
+      const vs = VISTAS[d](k), alvo = vs.length > 1 ? el('div', 'demo', null, c) : c;
+      vs.forEach(vv => quadro(alvo, () => ({ ...SEL, [d]: k }), vv, vv.cap));
       const b = el('button', 'pick', 'Escolher ' + k, c); b.onclick = () => escolher(d, k); pickers.push([c, d, k]);
     });
   });
-  demo4.innerHTML = '';
-  quadro(demo4, () => SEL, { z: 26, H: 480, ox: -1.2, oy: -5.6, hud: (ctx, v, T, c) => { const y = ilhaTempo(ctx, v.W, T, { ...c, outono: false }); const y2 = ilhaColonia(ctx, v.W, y + 6, T, { ...c, fungo: 0 }); alertaFome(ctx, y2 + 6, T, PARADAS); baixo(ctx, v.W, v.H); } },
-    'Médio · 26 dp · ' + Object.keys(ROT).map(d => ROT[d] + ' ' + SEL[d]).join(' · '));
+  demo3.innerHTML = '';
+  FLUXO.forEach(([s, vv]) => { const vista = typeof vv === 'function' ? vv(SEL) : vv; quadro(demo3, () => SEL, { draw: vista.draw, anima: vista.anima }, s); });
 }
 let ultimo = '';
 function escolher(d, v) { SEL[d] = v; atualizar(); }
@@ -264,7 +809,8 @@ function atualizar() {
   res.innerHTML = '<h3>Sua escolha</h3>' + Object.keys(OP).map((d, i) => '<p>' + (i + 1) + '. ' + ROT[d] + ': ' + OP[d][SEL[d]].nome + (REC[d] === SEL[d] ? ' ⭐' : '') + '</p>').join('');
 }
 atualizar();
-requestAnimationFrame(loop);
+// as telas paradas são desenhadas uma vez só: esperar a fonte para não ficarem com a fonte reserva
+Promise.all([document.fonts.load('400 14px "Atkinson Hyperlegible"'), document.fonts.load('700 14px "Atkinson Hyperlegible"')]).catch(() => {}).finally(() => requestAnimationFrame(loop));
 </script>
 </body>
 </html>
